@@ -1,0 +1,140 @@
+# CLAUDE.md: Webcam Control
+
+Context for anyone (human or Claude) working in this repo: what it is, why it
+exists, how it works, the decisions behind it, and where it's going.
+
+## Why this exists
+
+OBSBOT webcams normally need **OBSBOT Center** (vendor app, account sign-in,
+background service, network traffic) and OBSBOT's Stream Deck plugin. The owner
+didn't trust that software and wanted to control the cameras with code we wrote
+ourselves: **no vendor software, no third-party libraries, no network**. We read
+other people's reverse-engineering work as reference, but depend on none of it.
+
+What the owner cares about, in priority order:
+1. AI framing: tracking on/off and framing mode (close-up / upper body / group)
+2. Manual framing: tracking off, then zoom and re-aim, so the shot stops bouncing around
+3. White balance / lighting
+4. Usable from both a **menu bar app** (when no Stream Deck is attached) and a
+   **Stream Deck Mini** (6 keys, one of which is "Back")
+
+## What's here
+
+| Path | What |
+|---|---|
+| `Sources/CUVC` | C shim over IOKit: enumerate USB devices, read config descriptors, control transfers on endpoint 0 |
+| `Sources/ObsbotKit` | Swift core: descriptor parsing (`UVCLayout`), standard UVC controls, vendor XU access, AI controls, pan/tilt, `ManualControl`, `SharedSettings` |
+| `Sources/webcamctl` | CLI |
+| `Sources/WebcamControl` | Menu bar app (SwiftUI `MenuBarExtra`) |
+| `Sources/WebcamControlStreamDeck` | Stream Deck plugin: **native Swift binary** speaking the Stream Deck WebSocket protocol directly (no Elgato SDK, no Node). Icons are drawn in code (`Icons.swift`) |
+| `streamdeck/manifest.json` | Plugin manifest |
+| `scripts/build-app.sh` | Build `.app`, install to `~/Applications` (`--open` to launch) |
+| `scripts/build-plugin.sh` | Build plugin, install into Stream Deck (restarts the Stream Deck app); `--package` for a `.streamDeckPlugin` |
+| `scripts/release.sh` | Build + Developer ID sign + notarize + staple; outputs to `build/release/` |
+| `docs/PROTOCOL.md` | **Hardware findings log.** Read this before touching any vendor command |
+
+IDs: app `io.github.markcsegal.webcam-control`, plugin
+`io.github.markcsegal.webcam-control.streamdeck`. The owner has no domain, so the
+IDs use the GitHub namespace. Settings live in the app's defaults domain and are
+shared via `SharedSettings` (selected camera, pan direction).
+
+## How the cameras are controlled
+
+- Cameras are **UVC** devices. Requests: `bmRequestType` 0x21/0xA1,
+  `wValue = selector << 8`, `wIndex = unit << 8 | interface`. Sent with IOKit
+  `DeviceRequestTO` **without claiming the device**, so video keeps streaming in
+  Zoom etc. while we adjust.
+- Unit IDs are **parsed from each camera's descriptor**, never hard-coded.
+- **Standard UVC controls** cover white balance, brightness, exposure, zoom and pan/tilt.
+- **Vendor extension unit** (unit 2, GUID `{9A1E7291-6843-4683-6D92-39BC7906EE49}`),
+  **selector 6**: 60-byte writes `[param, nbytes, data...]`, and GET_CUR returns a
+  60-byte status block. Tracking `00 01 {00|02}`, HDR `01 01 {0|1}`, framing
+  `0d 02 ..`. Status bytes: 4 zoom, 6 HDR, 13 focus area, 24/28/32 framing.
+  Full details and verification history are in `docs/PROTOCOL.md`.
+
+### Verified models (AI controls enabled)
+- **Meet 2**, 3564:fefb
+- **Meet SE**, 3564:fefe (same protocol; zoom range 0–12 instead of 0–100)
+
+Any other OBSBOT camera gets **standard controls only** (`Obsbot.aiVerifiedProducts`).
+
+## Rules
+
+- **Never fuzz vendor writes.** Send only known command shapes and confirm every
+  effect by reading selector 6 back. Random XU writes risk factory resets or worse.
+- **Gate AI features by verified product ID.** Add a model only after testing it
+  on hardware and recording the results in `docs/PROTOCOL.md`.
+- **Method for mapping a feature:** one click in OBSBOT Center, then
+  `webcamctl xu get 6`, then diff the result. Passive `xu watch` is noisy, because
+  zoom animation and other live state change on their own.
+- **No dependencies** (Apple frameworks only) and **no network code**.
+- Don't use "OBSBOT" in the product name or logo; "for OBSBOT cameras" in
+  descriptions is fine. Keep the not-affiliated notice.
+- Never print signing secrets. The notary password lives in the keychain profile
+  `webcam-control-notary`.
+
+## Known quirks (and how the code handles them)
+
+- **Pan reads back with inverted sign** and **readback lags** (moves are animated).
+  `ManualControl` keeps its own target and resyncs from the camera after 1 s idle.
+- **Video apps mirror the self-view**, so left/right follow the mirrored preview by
+  default (`SharedSettings.panFollowsMirroredPreview`, toggled in the menu app's ⚙︎ menu).
+- **Kelvin semantics:** low K makes the picture look cooler, high K warmer. The UI
+  says "cooler ↔ warmer" rather than naming light sources (the owner found
+  "Lamp/Shade" presets confusing).
+- **Menu bar panel drift:** AppKit windows resize from the bottom, so `TopAnchor`
+  re-pins the top edge under the menu bar.
+- **Stream Deck titles can't be sized**, so labels are drawn into the key images.
+- The **camera has no auto brightness**; "Auto brightness" in the UI means the camera's default value.
+
+## UX decisions (from the owner)
+
+- Menu app: one **AI tracking | Manual** switch, showing only that mode's
+  controls in a fixed-height area so the panel doesn't jump. HDR, Auto white
+  balance and Auto brightness are uniform switch rows, and each slider appears
+  only when its Auto switch is off.
+- Stream Deck (Mini): main page = Back · **AI Framing** (cycles close-up → upper
+  body → group; resumes AI from manual) · **Manual** (a Stream Deck folder). The
+  manual folder holds the arrows and Zoom (tap in, hold out). Held keys
+  accelerate. HDR, WB and brightness keys are optional extras.
+- Never drive all cameras at once. The Stream Deck follows the camera selected in the menu app.
+
+## Build & release
+
+```sh
+swift build -c release                 # everything
+scripts/build-app.sh --open            # dev install of the app
+scripts/build-plugin.sh                # dev install of the plugin
+git tag -a vX.Y.Z -m "..." && scripts/release.sh   # signed + notarized artifacts
+```
+`release.sh` uses the "Developer ID Application: Mark Segal (DK8VR87PYL)"
+certificate (login keychain) and the notary keychain profile `webcam-control-notary`.
+Tag first. The release version comes from the latest tag, and moving a pushed tag
+needs a force-push, so prefer a new patch version.
+
+Commit messages end with the Claude co-author line when Claude made the change.
+
+## Status (2026-12-04)
+
+Done:
+- Meet 2 and Meet SE fully working: CLI, menu bar app (open at login works),
+  Stream Deck plugin (tested by the owner on a Mini)
+- Multi-camera support: AI gated per model, duplicate names get serial suffixes,
+  selection remembered by serial
+- MIT license, public README, real IDs
+- Developer ID signing and notarization pipeline; v0.1.0 artifacts notarized
+
+Decided:
+- Keep the git history as is (the owner is fine with their email being public).
+- Distribute via GitHub Releases first, then the Elgato Marketplace. The Mac App
+  Store only if there's demand (it would need sandboxing plus the
+  `com.apple.security.device.usb` entitlement, and app review).
+
+Next:
+1. **Go public** (waiting on the owner's go-ahead): flip the repo to public, then
+   create a GitHub release with `build/release/*`.
+2. Elgato Marketplace submission (Maker account, store assets; plugin is macOS-only).
+3. Optional: a Homebrew cask.
+4. Ideas: saved-shot key (recall zoom + aim); face/global focus **write**
+   (byte 13 can be read but the command isn't mapped yet); more models via
+   community `webcamctl info` / `xu get 6` reports.
