@@ -140,8 +140,12 @@ struct MenuView: View {
 
     private var imageSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Toggle("HDR", isOn: Binding(get: { model.status?.hdr ?? false }, set: { model.setHDR($0) }))
-                .toggleStyle(.switch)
+            HStack {
+                Text("HDR")
+                Spacer()
+                Toggle("On", isOn: Binding(get: { model.status?.hdr ?? false }, set: { model.setHDR($0) }))
+                    .toggleStyle(.checkbox)
+            }
 
             autoRow("White balance", detail: model.wbAuto ? nil : "\(Int(model.wbKelvin)) K",
                     isAuto: Binding(get: { model.wbAuto }, set: { model.setWBAuto($0) }))
