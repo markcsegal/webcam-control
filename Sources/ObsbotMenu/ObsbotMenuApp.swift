@@ -140,15 +140,11 @@ struct MenuView: View {
 
     private var imageSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text("HDR")
-                Spacer()
-                Toggle("On", isOn: Binding(get: { model.status?.hdr ?? false }, set: { model.setHDR($0) }))
-                    .toggleStyle(.checkbox)
-            }
+            switchRow("HDR", detail: nil,
+                      isOn: Binding(get: { model.status?.hdr ?? false }, set: { model.setHDR($0) }))
 
-            autoRow("White balance", detail: model.wbAuto ? nil : "\(Int(model.wbKelvin)) K",
-                    isAuto: Binding(get: { model.wbAuto }, set: { model.setWBAuto($0) }))
+            switchRow("Auto white balance", detail: model.wbAuto ? nil : "\(Int(model.wbKelvin)) K",
+                      isOn: Binding(get: { model.wbAuto }, set: { model.setWBAuto($0) }))
             if !model.wbAuto {
                 VStack(alignment: .leading, spacing: 2) {
                     Slider(value: $model.wbKelvin, in: model.wbRange) { editing in
@@ -170,8 +166,8 @@ struct MenuView: View {
                 .transition(.opacity.combined(with: .move(edge: .top)))
             }
 
-            autoRow("Brightness", detail: model.brightnessAuto ? nil : "\(Int(model.brightness))",
-                    isAuto: Binding(get: { model.brightnessAuto }, set: { model.setBrightnessAuto($0) }))
+            switchRow("Auto brightness", detail: model.brightnessAuto ? nil : "\(Int(model.brightness))",
+                      isOn: Binding(get: { model.brightnessAuto }, set: { model.setBrightnessAuto($0) }))
             if !model.brightnessAuto {
                 Slider(value: $model.brightness, in: model.brightnessRange) { editing in
                     if !editing { model.applyBrightness() }
@@ -183,12 +179,16 @@ struct MenuView: View {
         .animation(.easeInOut(duration: 0.18), value: model.brightnessAuto)
     }
 
-    private func autoRow(_ title: String, detail: String?, isAuto: Binding<Bool>) -> some View {
+    /// Label on the left, mini switch on the right: one consistent row style.
+    private func switchRow(_ title: String, detail: String?, isOn: Binding<Bool>) -> some View {
         HStack {
             Text(title)
             if let detail { Text(detail).font(.caption).foregroundStyle(.secondary) }
             Spacer()
-            Toggle("Auto", isOn: isAuto).toggleStyle(.checkbox)
+            Toggle(title, isOn: isOn)
+                .toggleStyle(.switch)
+                .controlSize(.mini)
+                .labelsHidden()
         }
     }
 
