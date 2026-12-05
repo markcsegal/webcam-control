@@ -18,6 +18,8 @@ cp .build/release/WebcamControl "$OUT/Contents/MacOS/WebcamControl"
 cp .build/release/webcamctl "$OUT/Contents/Resources/webcamctl"
 
 VERSION=$(git describe --tags --always 2>/dev/null || echo dev)
+SHORT_VERSION=$(git describe --tags --abbrev=0 2>/dev/null | sed 's/^v//' || true)
+SHORT_VERSION=${SHORT_VERSION:-0.0.0}
 cat > "$OUT/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -28,7 +30,7 @@ cat > "$OUT/Contents/Info.plist" <<PLIST
   <key>CFBundleIdentifier</key><string>${BUNDLE_ID}</string>
   <key>CFBundleExecutable</key><string>WebcamControl</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>0.1</string>
+  <key>CFBundleShortVersionString</key><string>${SHORT_VERSION}</string>
   <key>CFBundleVersion</key><string>${VERSION}</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSUIElement</key><true/>
@@ -38,6 +40,9 @@ cat > "$OUT/Contents/Info.plist" <<PLIST
 PLIST
 
 codesign --force --deep --sign - "$OUT"
+
+# Release builds (scripts/release.sh) stop here and sign/notarize themselves.
+[[ "${SKIP_INSTALL:-}" == "1" ]] && { echo "Built: $OUT"; exit 0; }
 
 DEST="$HOME/Applications/${APP_NAME}.app"
 mkdir -p "$HOME/Applications"
