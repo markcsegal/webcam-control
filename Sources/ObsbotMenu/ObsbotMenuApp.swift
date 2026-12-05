@@ -25,9 +25,7 @@ struct MenuView: View {
             header
             if model.hasCamera {
                 Divider()
-                trackingSection
-                Divider()
-                manualSection
+                framingSection
                 Divider()
                 imageSection
             }
@@ -62,43 +60,45 @@ struct MenuView: View {
             Circle()
                 .fill(model.hasCamera ? (model.tracking ? Color.green : Color.secondary) : Color.red)
                 .frame(width: 8, height: 8)
-                .help(model.hasCamera ? (model.tracking ? "Tracking" : "Tracking off") : "Not connected")
+                .help(model.hasCamera ? (model.tracking ? "AI tracking" : "Manual") : "Not connected")
         }
     }
 
-    private var trackingSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Toggle("AI tracking", isOn: Binding(get: { model.tracking }, set: { model.setTracking($0) }))
-                .toggleStyle(.switch)
-            Picker("Framing", selection: Binding(
-                get: { model.status?.framing ?? .off },
-                set: { model.setFraming($0) })
+    private enum Mode: Hashable { case ai, manual }
+
+    /// AI tracking and manual aim are mutually exclusive, so one control picks
+    /// the mode and only that mode's controls are shown.
+    private var framingSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Picker("Mode", selection: Binding<Mode>(
+                get: { model.tracking ? .ai : .manual },
+                set: { $0 == .ai ? model.setTracking(true) : model.holdFraming() })
             ) {
-                Text("Close-up").tag(Framing.closeUp)
-                Text("Upper body").tag(Framing.upperBody)
-                Text("Group").tag(Framing.group)
+                Text("AI tracking").tag(Mode.ai)
+                Text("Manual").tag(Mode.manual)
             }
             .pickerStyle(.segmented)
             .labelsHidden()
-            .opacity(model.tracking ? 1 : 0.6)
-        }
-    }
 
-    private var manualSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text("Manual framing").font(.subheadline.weight(.semibold))
-                Spacer()
-                Button("Hold this shot") { model.holdFraming() }
-                    .disabled(!model.tracking)
-                    .help("Turn tracking off and keep the current framing")
-            }
-            HStack(alignment: .center, spacing: 14) {
-                dpad
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Zoom \(Int(model.zoom))").font(.caption).foregroundStyle(.secondary)
-                    Slider(value: $model.zoom, in: model.zoomRange) { editing in
-                        if !editing { model.applyZoom() }
+            if model.tracking {
+                Picker("Framing", selection: Binding(
+                    get: { model.status?.framing ?? .off },
+                    set: { model.setFraming($0) })
+                ) {
+                    Text("Close-up").tag(Framing.closeUp)
+                    Text("Upper body").tag(Framing.upperBody)
+                    Text("Group").tag(Framing.group)
+                }
+                .pickerStyle(.radioGroup)
+                .labelsHidden()
+            } else {
+                HStack(alignment: .center, spacing: 14) {
+                    dpad
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Zoom \(Int(model.zoom))").font(.caption).foregroundStyle(.secondary)
+                        Slider(value: $model.zoom, in: model.zoomRange) { editing in
+                            if !editing { model.applyZoom() }
+                        }
                     }
                 }
             }
@@ -144,8 +144,9 @@ struct MenuView: View {
                     .toggleStyle(.checkbox)
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(model.wbAuto ? "Auto" : "\(Int(model.wbKelvin)) K")
-                    .font(.caption).foregroundStyle(.secondary)
+                if !model.wbAuto {
+                    Text("\(Int(model.wbKelvin)) K").font(.caption).foregroundStyle(.secondary)
+                }
                 Slider(value: $model.wbKelvin, in: model.wbRange) { editing in
                     if !editing { model.applyKelvin() }
                 }
