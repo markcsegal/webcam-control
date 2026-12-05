@@ -7,12 +7,13 @@ import SwiftUI
 @MainActor
 final class CameraModel: ObservableObject {
     struct CameraRef: Hashable, Identifiable {
-        let id: UInt32 // USB location ID
+        let id: String // persistent (serial-based) ID
         let name: String
     }
 
     @Published private(set) var cameras: [CameraRef] = []
-    @Published var selectedID: UInt32?
+    /// Remembered across launches (by serial, so changing USB ports is fine).
+    @Published var selectedID: String? = UserDefaults.standard.string(forKey: "selectedCamera")
     @Published private(set) var status: AIStatus?
     @Published private(set) var error: String?
 
@@ -40,7 +41,10 @@ final class CameraModel: ObservableObject {
 
     var tracking: Bool { status?.tracking ?? false }
     var hasCamera: Bool { device != nil }
-    var cameraName: String { device?.modelName ?? "No camera" }
+    var cameraName: String {
+        guard let d = device else { return "No camera" }
+        return cameras.first(where: { $0.id == d.persistentID })?.name ?? d.modelName
+    }
 
     /// Read camera state at launch so the panel opens at its final size.
     init() { refreshCameras() }
@@ -60,35 +64,45 @@ final class CameraModel: ObservableObject {
         timer = nil
     }
 
+    /// Cheap hot-plug check: count matching USB devices without opening them.
+    private var lastUSBCount = -1
+    private func usbCount() -> Int { Obsbot.vendorIDs.reduce(0) { $0 + UVCDevice.list(vendorID: $1).count } }
+
     func refreshCameras() {
+        lastUSBCount = usbCount()
         let found = Obsbot.cameras()
-        cameras = found.map { CameraRef(id: $0.info.locationID, name: $0.modelName) }
-        if let sel = selectedID, let dev = found.first(where: { $0.info.locationID == sel }) {
-            device = dev
-        } else {
-            device = found.first
-            selectedID = device?.info.locationID
-        }
+        let names = Obsbot.displayNames(found)
+        cameras = zip(found, names).map { CameraRef(id: $0.persistentID, name: $1) }
+        device = found.first(where: { $0.persistentID == selectedID }) ?? found.first
         readAll()
     }
 
-    func select(_ id: UInt32) {
+    func select(_ id: String) {
         selectedID = id
+        UserDefaults.standard.set(id, forKey: "selectedCamera")
         refreshCameras()
+    }
+
+    var aiSupported: Bool { device?.supportsAI ?? false }
+    var currentID: String { device?.persistentID ?? "" }
+
+    private var stillConnected: Bool {
+        guard let d = device else { return false }
+        return UVCDevice.list(vendorID: d.info.vendorID).contains { $0.locationID == d.info.locationID }
     }
 
     /// Periodic sync so changes made elsewhere (Stream Deck, CLI) show up.
     /// Skipped briefly after our own writes so sliders don't jump mid-drag.
     private func poll() {
         guard Date().timeIntervalSince(lastWrite) > 2 else { return }
-        if device == nil || (try? device?.aiStatus()) == nil { refreshCameras(); return }
+        if !stillConnected || usbCount() != lastUSBCount { refreshCameras(); return }
         readAll()
     }
 
     private func readAll() {
         guard let d = device else { status = nil; return }
         do {
-            status = try d.aiStatus()
+            status = d.supportsAI ? try d.aiStatus() : nil
             if let z = try? d.read(.zoom) {
                 zoom = Double(z.current)
                 if let lo = z.min, let hi = z.max, lo < hi { zoomRange = Double(lo)...Double(hi) }

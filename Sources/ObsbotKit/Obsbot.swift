@@ -12,6 +12,21 @@ public enum Obsbot {
         0xFEF3: "Meet 4K", // reported (6e30:fef3), unverified
     ]
 
+    /// Models whose vendor (AI) command set has been verified on real hardware.
+    /// Other models get standard UVC controls only, so we never send untested
+    /// vendor writes to a camera. See docs/PROTOCOL.md before adding one.
+    public static let aiVerifiedProducts: Set<UInt16> = [0xFEFB]
+
+    /// Names for a list of cameras, adding a serial suffix when two share a model name.
+    public static func displayNames(_ cams: [UVCDevice]) -> [String] {
+        let names = cams.map(\.modelName)
+        return zip(cams, names).map { cam, name in
+            guard names.filter({ $0 == name }).count > 1 else { return name }
+            let tag = cam.info.serial.isEmpty ? String(format: "port %X", cam.info.locationID) : "…" + cam.info.serial.suffix(4)
+            return "\(name) · \(tag)"
+        }
+    }
+
     /// All connected OBSBOT cameras that expose a UVC VideoControl interface.
     public static func cameras() -> [UVCDevice] {
         vendorIDs.flatMap { UVCDevice.list(vendorID: $0) }.compactMap { info in
@@ -38,6 +53,18 @@ extension UVCDevice {
     /// Human model name: from the known table, else the USB product string.
     public var modelName: String {
         Obsbot.models[info.productID].map { "OBSBOT \($0)" } ?? info.product
+    }
+
+    /// True only for models whose AI command set is verified (see Obsbot.aiVerifiedProducts).
+    public var supportsAI: Bool {
+        info.vendorID == 0x3564 && Obsbot.aiVerifiedProducts.contains(info.productID) && vendorUnit != nil
+    }
+
+    /// Stable identity for remembering a camera across launches and USB ports.
+    public var persistentID: String {
+        info.serial.isEmpty
+            ? String(format: "%04x:%04x@%08x", info.vendorID, info.productID, info.locationID)
+            : String(format: "%04x:%04x:", info.vendorID, info.productID) + info.serial
     }
 
     /// The vendor extension unit (OBSBOT cameras expose one).

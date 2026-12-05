@@ -31,7 +31,14 @@ public struct AIStatus: Sendable, Equatable {
 extension UVCDevice {
     static let aiSelector: UInt8 = 6
 
+    private func requireAI() throws {
+        guard supportsAI else {
+            throw UVCError.unsupported("AI controls on \(modelName) (vendor commands not verified for this model)")
+        }
+    }
+
     public func aiStatus() throws -> AIStatus {
+        try requireAI()
         let b = try readVendor(selector: Self.aiSelector)
         guard b.count >= 33 else { throw UVCError.unsupported("short status block") }
         let framing: Framing
@@ -46,10 +53,12 @@ extension UVCDevice {
 
     /// Tracking on resumes the camera's last framing mode.
     public func setTracking(_ on: Bool) throws {
+        try requireAI()
         try writeVendor(selector: Self.aiSelector, payload: [0x00, 0x01, on ? 0x02 : 0x00])
     }
 
     public func setFraming(_ f: Framing) throws {
+        try requireAI()
         switch f {
         case .off: try setTracking(false)
         case .group: try writeVendor(selector: Self.aiSelector, payload: [0x0d, 0x02, 0x00, 0xff])
@@ -59,6 +68,7 @@ extension UVCDevice {
     }
 
     public func setHDR(_ on: Bool) throws {
+        try requireAI()
         try writeVendor(selector: Self.aiSelector, payload: [0x01, 0x01, on ? 0x01 : 0x00])
     }
 }

@@ -48,7 +48,7 @@ struct MenuView: View {
         HStack {
             if model.cameras.count > 1 {
                 Picker("", selection: Binding(
-                    get: { model.selectedID ?? 0 },
+                    get: { model.currentID },
                     set: { model.select($0) })
                 ) {
                     ForEach(model.cameras) { Text($0.name).tag($0.id) }
@@ -71,15 +71,20 @@ struct MenuView: View {
     /// the mode and only that mode's controls are shown.
     private var framingSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Picker("Mode", selection: Binding<Mode>(
-                get: { model.tracking ? .ai : .manual },
-                set: { $0 == .ai ? model.setTracking(true) : model.holdFraming() })
-            ) {
-                Text("AI tracking").tag(Mode.ai)
-                Text("Manual").tag(Mode.manual)
+            if model.aiSupported {
+                Picker("Mode", selection: Binding<Mode>(
+                    get: { model.tracking ? .ai : .manual },
+                    set: { $0 == .ai ? model.setTracking(true) : model.holdFraming() })
+                ) {
+                    Text("AI tracking").tag(Mode.ai)
+                    Text("Manual").tag(Mode.manual)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+            } else {
+                Text("AI tracking isn't available for this model yet")
+                    .font(.caption).foregroundStyle(.secondary)
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
 
             // Both panels always occupy layout so switching modes never resizes the window.
             ZStack(alignment: .topLeading) {
@@ -141,8 +146,10 @@ struct MenuView: View {
 
     private var imageSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            switchRow("HDR", detail: nil,
-                      isOn: Binding(get: { model.status?.hdr ?? false }, set: { model.setHDR($0) }))
+            if model.aiSupported {
+                switchRow("HDR", detail: nil,
+                          isOn: Binding(get: { model.status?.hdr ?? false }, set: { model.setHDR($0) }))
+            }
 
             switchRow("Auto white balance", detail: model.wbAuto ? nil : "\(Int(model.wbKelvin)) K",
                       isOn: Binding(get: { model.wbAuto }, set: { model.setWBAuto($0) }))

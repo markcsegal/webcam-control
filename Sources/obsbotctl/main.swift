@@ -74,8 +74,9 @@ do {
     case "list":
         let cams = Obsbot.cameras()
         if cams.isEmpty { print("no OBSBOT cameras connected") }
+        let names = Obsbot.displayNames(cams)
         for (i, cam) in cams.enumerated() {
-            print("\(i + 1). \(cam.modelName)  [\(String(format: "%04x:%04x", cam.info.vendorID, cam.info.productID))]  serial \(cam.info.serial.isEmpty ? "-" : cam.info.serial)")
+            print("\(i + 1). \(names[i])\(cam.supportsAI ? "" : "  (standard controls only)")  [\(String(format: "%04x:%04x", cam.info.vendorID, cam.info.productID))]  serial \(cam.info.serial.isEmpty ? "-" : cam.info.serial)")
         }
 
     case "info":
