@@ -4,7 +4,7 @@
 Meet SE webcam from the menu bar or a Stream Deck **without OBSBOT's software**:
 no account, no vendor app running in the background, nothing sent over the network.
 
-<!-- MENU_SCREENSHOT -->
+<img src="docs/images/menu.png" width="300" alt="Webcam Control menu bar panel: camera picker, AI tracking or Manual, framing modes, HDR, auto white balance, auto brightness">
 
 - **Menu bar app**: AI tracking or manual mode, framing (close-up / upper body /
   group), manual aim and zoom, HDR, white balance, brightness. Opens at login if you want.
