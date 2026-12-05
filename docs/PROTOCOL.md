@@ -79,8 +79,10 @@ was confirmed by reading selector 6 back. They also work while OBSBOT Center is 
 | Framing: single close-up | `0d 02 01 00` | → 01/00/10 |
 | Framing: single upper body | `0d 02 01 01` | → 01/01/11 |
 
-Not yet tested: tracking fully off (state 00/00/00), focus area (byte 13), and
-the Meet 4K `00 01 xx` effect command.
+| Tracking off | `00 01 00` | → 00/00/00 |
+| Tracking on | `00 01 02` | resumes last framing mode (e.g. → 01/01/11) |
+
+Not yet mapped: write command for focus area (byte 13, face/global).
 
 Passive watching is noisy: live state (zoom animation) changes on its own, so
 match one click to one snapshot.

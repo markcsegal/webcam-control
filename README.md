@@ -28,6 +28,10 @@ swift build -c release
 .build/release/obsbotctl get
 .build/release/obsbotctl set wb-auto 0
 .build/release/obsbotctl set wb-temperature 5000
+.build/release/obsbotctl status
+.build/release/obsbotctl track toggle
+.build/release/obsbotctl frame closeup     # off | group | closeup | upper
+.build/release/obsbotctl hdr on
 .build/release/obsbotctl xu watch 6     # reverse-engineering aid: shows vendor state byte changes
 ```
 
@@ -36,6 +40,7 @@ swift build -c release
 | Feature | Status |
 |---|---|
 | White balance (auto / Kelvin), brightness, contrast, saturation, sharpness, gain, backlight, anti-flicker, exposure, focus, zoom | Working (standard UVC) |
-| Face tracking on/off, framing modes | Reverse-engineering in progress (vendor XU), see docs/PROTOCOL.md |
+| AI tracking on/off, framing (group / close-up / upper body), HDR | Working on Meet 2 (vendor XU, see docs/PROTOCOL.md) |
+| Face vs global focus | Readable; write not yet mapped |
 | Menu bar app | Planned |
 | Stream Deck plugin | Planned |

@@ -5,6 +5,10 @@ let usage = """
 obsbotctl — local control for OBSBOT webcams (no vendor software, no network)
 
 USAGE
+  obsbotctl status                       AI tracking, framing, HDR, focus, zoom
+  obsbotctl track on|off|toggle          AI tracking (on resumes last framing mode)
+  obsbotctl frame off|group|closeup|upper
+  obsbotctl hdr on|off|toggle
   obsbotctl list                         connected OBSBOT cameras
   obsbotctl info                         descriptor layout: units, vendor XU, supported controls
   obsbotctl get [control ...]            read controls (all supported if none given)
@@ -109,6 +113,52 @@ do {
         let cam = try Obsbot.camera(matching: cameraQuery)
         try cam.write(c, value)
         print("\(c.rawValue) = \(try cam.read(c).current)")
+
+    case "status":
+        let cam = try Obsbot.camera(matching: cameraQuery)
+        let s = try cam.aiStatus()
+        print("""
+        \(cam.modelName)
+        tracking   \(s.tracking ? "on" : "off")
+        framing    \(s.framing.label)
+        hdr        \(s.hdr ? "on" : "off")
+        focus      \(s.faceFocus ? "face" : "global")
+        zoom       \(s.zoom)
+        """)
+
+    case "track":
+        let cam = try Obsbot.camera(matching: cameraQuery)
+        let arg = rest.first ?? "toggle"
+        let on: Bool
+        switch arg {
+        case "on": on = true
+        case "off": on = false
+        case "toggle": on = try !cam.aiStatus().tracking
+        default: fail("usage: obsbotctl track on|off|toggle")
+        }
+        try cam.setTracking(on)
+        print("tracking \(on ? "on" : "off")")
+
+    case "frame":
+        guard let f = rest.first.flatMap(Framing.init(rawValue:)) else {
+            fail("usage: obsbotctl frame \(Framing.allCases.map(\.rawValue).joined(separator: "|"))")
+        }
+        let cam = try Obsbot.camera(matching: cameraQuery)
+        try cam.setFraming(f)
+        print("framing \(f.label)")
+
+    case "hdr":
+        let cam = try Obsbot.camera(matching: cameraQuery)
+        let arg = rest.first ?? "toggle"
+        let on: Bool
+        switch arg {
+        case "on": on = true
+        case "off": on = false
+        case "toggle": on = try !cam.aiStatus().hdr
+        default: fail("usage: obsbotctl hdr on|off|toggle")
+        }
+        try cam.setHDR(on)
+        print("hdr \(on ? "on" : "off")")
 
     case "xu":
         let cam = try Obsbot.camera(matching: cameraQuery)
