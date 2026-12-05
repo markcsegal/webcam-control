@@ -42,6 +42,9 @@ final class CameraModel: ObservableObject {
     var hasCamera: Bool { device != nil }
     var cameraName: String { device?.modelName ?? "No camera" }
 
+    /// Read camera state at launch so the panel opens at its final size.
+    init() { refreshCameras() }
+
     // MARK: lifecycle
 
     func start() {

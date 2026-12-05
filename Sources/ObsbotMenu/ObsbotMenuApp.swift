@@ -37,6 +37,7 @@ struct MenuView: View {
         }
         .padding(14)
         .frame(width: 300)
+        .background(TopAnchor())
         .onAppear { model.start() }
         .onDisappear { model.stop() }
     }
@@ -198,6 +199,50 @@ struct MenuView: View {
             Spacer()
             Button("Quit") { NSApplication.shared.terminate(nil) }
         }
+    }
+}
+
+/// AppKit windows resize from their bottom-left origin, so when the panel's
+/// content shrinks or grows the top edge drifts away from the menu bar. This
+/// re-pins the window's top edge to just under the menu bar after every resize.
+struct TopAnchor: NSViewRepresentable {
+    final class Coordinator {
+        var observers: [NSObjectProtocol] = []
+        var anchorTop: CGFloat?
+        deinit { observers.forEach(NotificationCenter.default.removeObserver) }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeNSView(context: Context) -> NSView {
+        let v = NSView()
+        DispatchQueue.main.async { attach(v, context.coordinator) }
+        return v
+    }
+
+    func updateNSView(_ v: NSView, context: Context) {
+        DispatchQueue.main.async { pin(v.window, context.coordinator) }
+    }
+
+    private func attach(_ v: NSView, _ c: Coordinator) {
+        guard let w = v.window, c.observers.isEmpty else { return }
+        c.anchorTop = w.frame.maxY
+        for name in [NSWindow.didResizeNotification, NSWindow.didBecomeKeyNotification] {
+            c.observers.append(NotificationCenter.default.addObserver(forName: name, object: w, queue: .main) { _ in
+                if name == NSWindow.didBecomeKeyNotification { c.anchorTop = w.screen.map(menuBarBottom) ?? w.frame.maxY }
+                pin(w, c)
+            })
+        }
+        pin(w, c)
+    }
+
+    private func menuBarBottom(_ screen: NSScreen) -> CGFloat { screen.visibleFrame.maxY }
+
+    private func pin(_ w: NSWindow?, _ c: Coordinator) {
+        guard let w, let screen = w.screen else { return }
+        let top = min(c.anchorTop ?? menuBarBottom(screen), menuBarBottom(screen))
+        guard abs(w.frame.maxY - top) > 0.5 else { return }
+        w.setFrameOrigin(NSPoint(x: w.frame.minX, y: top - w.frame.height))
     }
 }
 
