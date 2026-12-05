@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "${0:A:h}/.."
 
-UUID="local.webcam-control.streamdeck"
+UUID="io.github.markcsegal.webcam-control.streamdeck"
 OUT="build/${UUID}.sdPlugin"
 
 swift build -c release --product WebcamControlStreamDeck

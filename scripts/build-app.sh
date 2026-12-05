@@ -5,7 +5,7 @@ set -euo pipefail
 cd "${0:A:h}/.."
 
 APP_NAME="Webcam Control"
-BUNDLE_ID="local.webcam-control"
+BUNDLE_ID="io.github.markcsegal.webcam-control"
 OUT="build/${APP_NAME}.app"
 
 swift build -c release --product WebcamControl

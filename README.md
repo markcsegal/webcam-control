@@ -1,50 +1,90 @@
 # Webcam Control
 
-Local, dependency-free control of OBSBOT webcams on macOS (menu bar app + CLI), built to replace
-OBSBOT Center and the vendor Stream Deck plugin.
+Control your **OBSBOT** webcam on macOS **without OBSBOT's software**: no account,
+no vendor app running in the background, nothing sent over the network.
 
-- No vendor SDK, no third-party libraries, no network access: only Apple's IOKit.
-- Works while the camera is in use (Zoom, Meet, etc.). It sends UVC control
-  requests on USB endpoint 0 and never claims the device from the system driver.
-- Unit IDs are parsed from each camera's USB descriptors rather than hard-coded,
-  so mixed models (Meet 2, Meet 4K, ...) can be supported side by side.
+- **Menu bar app**: AI tracking or manual mode, framing (close-up / upper body /
+  group), manual aim and zoom, HDR, white balance, brightness. Opens at login if you want.
+- **Stream Deck plugin**: AI framing cycle, manual aim (hold to accelerate), zoom,
+  HDR, white balance and brightness keys, each showing live camera state.
+- **`webcamctl`**: a command-line tool for scripting and automation.
 
-## Layout
+> **Not affiliated with, endorsed by, or supported by OBSBOT or Remo Tech.**
+> "OBSBOT" is their trademark, used here only to say which cameras this works with.
 
-```
-Sources/CUVC        C shim over IOKit: enumerate, read descriptors, control transfers
-Sources/ObsbotKit   Swift core: descriptor parsing, standard UVC controls, vendor XU access
-Sources/webcamctl   CLI
-Sources/WebcamControlStreamDeck  Stream Deck plugin (native; raw WebSocket protocol, icons drawn in code)
-streamdeck/manifest.json        plugin manifest
-Sources/WebcamControl  Menu bar app (SwiftUI); scripts/build-app.sh bundles + installs to ~/Applications
-docs/PROTOCOL.md    What we know about the hardware (findings log)
-```
+## Supported cameras
 
-Planned front-ends on top of `ObsbotKit`: a menu bar app and an Elgato Stream Deck plugin.
+| Camera | USB ID | Standard controls | AI controls (tracking, framing, HDR) |
+|---|---|---|---|
+| OBSBOT Meet 2 | 3564:fefb | ✓ | ✓ verified |
+| OBSBOT Meet SE | 3564:fefe | ✓ | ✓ verified |
+| Other OBSBOT models | 3564:* | ✓ (zoom, aim, white balance, brightness, ...) | not enabled until verified |
 
-## Build & use
+AI commands are only sent to models verified on real hardware. Other OBSBOT cameras
+get the standard webcam controls every UVC camera supports. To help add a model,
+run `webcamctl info` and `webcamctl xu get 6` and open an issue with the output.
+
+## How it works
+
+Everything is local USB control requests through Apple's IOKit, with no third-party
+libraries and no network code. The camera stays usable by Zoom, Meet and other apps
+while you adjust it.
+
+- **Standard controls** (white balance, brightness, zoom, pan/tilt, ...) use the
+  UVC (USB Video Class) spec.
+- **AI features** use OBSBOT's vendor extension unit. The command format was
+  documented by observing the camera's own status reports. See
+  [docs/PROTOCOL.md](docs/PROTOCOL.md).
+
+## Install from source
+
+Requires macOS 14+ and Xcode command-line tools (`xcode-select --install`).
 
 ```sh
-swift build -c release
-.build/release/webcamctl list
-.build/release/webcamctl get
-.build/release/webcamctl set wb-auto 0
-.build/release/webcamctl set wb-temperature 5000
-.build/release/webcamctl status
-.build/release/webcamctl track toggle
-.build/release/webcamctl frame closeup     # off | group | closeup | upper
-.build/release/webcamctl hdr on
-.build/release/webcamctl xu watch 6     # reverse-engineering aid: shows vendor state byte changes
+git clone https://github.com/markcsegal/webcam-control.git
+cd webcam-control
+scripts/build-app.sh --open      # menu bar app → ~/Applications/Webcam Control.app
+scripts/build-plugin.sh          # Stream Deck plugin (restarts the Stream Deck app)
+swift build -c release           # CLI at .build/release/webcamctl
 ```
 
-## Status
+### Stream Deck layout idea (6-key Mini)
 
-| Feature | Status |
-|---|---|
-| White balance (auto / Kelvin), brightness, contrast, saturation, sharpness, gain, backlight, anti-flicker, exposure, focus, zoom | Working (standard UVC) |
-| AI tracking on/off, framing (group / close-up / upper body), HDR | Working on Meet 2 (vendor XU, see docs/PROTOCOL.md) |
-| Face vs global focus | Readable; write not yet mapped |
-| Menu bar app (`scripts/build-app.sh --open`) | Working: tracking, framing, manual hold/zoom/aim, HDR, white balance, brightness |
-| Manual pan/tilt | Working (standard UVC; only applies with tracking off) |
-| Stream Deck plugin (`scripts/build-plugin.sh`) | Working: AI framing cycle, manual, aim, zoom, center |
+```
+Main:    ◀ Back │ AI Framing │ Manual ▸ (a Stream Deck folder)
+Manual:  ◀ Back │ Aim Up     │ Zoom (tap in, hold out)
+         Aim Left │ Aim Down │ Aim Right
+```
+
+## CLI
+
+```sh
+webcamctl status                       # tracking, framing, HDR, focus, zoom
+webcamctl track on|off|toggle          # tracking on resumes the last framing mode
+webcamctl frame closeup|upper|group|off
+webcamctl hdr on|off|toggle
+webcamctl set wb-auto 0 && webcamctl set wb-temperature 4500
+webcamctl pantilt 5 -2                 # manual aim in degrees (tracking off)
+webcamctl -c "meet se" status          # pick a camera when several are connected
+```
+
+## Notes
+
+- **Left/right** follow a mirrored self-view (what video apps show by default).
+  Change this in the menu app's ⚙︎ menu.
+- **White balance** in Kelvin describes the room's light: lower values make the
+  picture cooler, higher values make it warmer.
+
+## Credits
+
+- [samliddicott/meet4k](https://github.com/samliddicott/meet4k) (LGPL-2.1) documented
+  the Meet 4K command format that turned out to work on the Meet 2 and Meet SE.
+  No code was copied; this project reimplements the protocol from scratch.
+- Thanks to others who have published OBSBOT reverse-engineering work:
+  [lxman/obsbot-mcp](https://github.com/lxman/obsbot-mcp) and
+  [OpenFoxes/Tiny4Linux](https://github.com/OpenFoxes/Tiny4Linux).
+
+## License
+
+[MIT](LICENSE). Provided as is, with no warranty. Sending commands to hardware is at
+your own risk; this project only sends commands verified on the listed models.

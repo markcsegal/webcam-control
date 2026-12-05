@@ -1,10 +1,10 @@
 {
   "Name": "Webcam Control",
-  "Description": "Local control for OBSBOT webcams: AI framing and manual aim/zoom. No vendor software, no network.",
-  "Author": "Webcam Control",
+  "Description": "Control OBSBOT webcams locally: AI framing, manual aim and zoom, HDR, white balance, brightness. No vendor software, no account, no network. Not affiliated with OBSBOT / Remo Tech.",
+  "Author": "Mark Segal",
   "Version": "0.1.0.0",
   "SDKVersion": 2,
-  "UUID": "local.webcam-control.streamdeck",
+  "UUID": "io.github.markcsegal.webcam-control.streamdeck",
   "CodePath": "bin/webcam-control-streamdeck",
   "CodePathMac": "bin/webcam-control-streamdeck",
   "Icon": "icons/plugin",
@@ -22,7 +22,7 @@
   "Actions": [
     {
       "Name": "AI Framing",
-      "UUID": "local.webcam-control.streamdeck.ai-framing",
+      "UUID": "io.github.markcsegal.webcam-control.streamdeck.ai-framing",
       "Icon": "icons/action-ai-framing",
       "Tooltip": "Press to cycle Close-up → Upper body → Group. From manual, resumes AI.",
       "States": [
@@ -37,7 +37,7 @@
     },
     {
       "Name": "Manual",
-      "UUID": "local.webcam-control.streamdeck.manual",
+      "UUID": "io.github.markcsegal.webcam-control.streamdeck.manual",
       "Icon": "icons/action-manual",
       "Tooltip": "Turn AI tracking off and hold the current shot.",
       "States": [
@@ -52,7 +52,7 @@
     },
     {
       "Name": "Aim Up",
-      "UUID": "local.webcam-control.streamdeck.aim-up",
+      "UUID": "io.github.markcsegal.webcam-control.streamdeck.aim-up",
       "Icon": "icons/action-aim-up",
       "Tooltip": "Tilt up (hold to keep moving). Switches to manual.",
       "States": [
@@ -67,7 +67,7 @@
     },
     {
       "Name": "Aim Down",
-      "UUID": "local.webcam-control.streamdeck.aim-down",
+      "UUID": "io.github.markcsegal.webcam-control.streamdeck.aim-down",
       "Icon": "icons/action-aim-down",
       "Tooltip": "Tilt down (hold to keep moving). Switches to manual.",
       "States": [
@@ -82,7 +82,7 @@
     },
     {
       "Name": "Aim Left",
-      "UUID": "local.webcam-control.streamdeck.aim-left",
+      "UUID": "io.github.markcsegal.webcam-control.streamdeck.aim-left",
       "Icon": "icons/action-aim-left",
       "Tooltip": "Pan left (hold to keep moving). Switches to manual.",
       "States": [
@@ -97,7 +97,7 @@
     },
     {
       "Name": "Aim Right",
-      "UUID": "local.webcam-control.streamdeck.aim-right",
+      "UUID": "io.github.markcsegal.webcam-control.streamdeck.aim-right",
       "Icon": "icons/action-aim-right",
       "Tooltip": "Pan right (hold to keep moving). Switches to manual.",
       "States": [
@@ -112,7 +112,7 @@
     },
     {
       "Name": "Zoom (tap in, hold out)",
-      "UUID": "local.webcam-control.streamdeck.zoom-tap-hold",
+      "UUID": "io.github.markcsegal.webcam-control.streamdeck.zoom-tap-hold",
       "Icon": "icons/action-zoom-tap-hold",
       "Tooltip": "Tap to zoom in a step; hold to zoom out. One key for small decks.",
       "States": [
@@ -127,7 +127,7 @@
     },
     {
       "Name": "Zoom In",
-      "UUID": "local.webcam-control.streamdeck.zoom-in",
+      "UUID": "io.github.markcsegal.webcam-control.streamdeck.zoom-in",
       "Icon": "icons/action-zoom-in",
       "Tooltip": "Zoom in (hold to keep zooming). Switches to manual.",
       "States": [
@@ -142,7 +142,7 @@
     },
     {
       "Name": "Zoom Out",
-      "UUID": "local.webcam-control.streamdeck.zoom-out",
+      "UUID": "io.github.markcsegal.webcam-control.streamdeck.zoom-out",
       "Icon": "icons/action-zoom-out",
       "Tooltip": "Zoom out (hold to keep zooming). Switches to manual.",
       "States": [
@@ -157,7 +157,7 @@
     },
     {
       "Name": "Center",
-      "UUID": "local.webcam-control.streamdeck.center",
+      "UUID": "io.github.markcsegal.webcam-control.streamdeck.center",
       "Icon": "icons/action-center",
       "Tooltip": "Re-center the aim. Switches to manual.",
       "States": [
@@ -172,7 +172,7 @@
     },
     {
       "Name": "HDR",
-      "UUID": "local.webcam-control.streamdeck.hdr",
+      "UUID": "io.github.markcsegal.webcam-control.streamdeck.hdr",
       "Icon": "icons/action-hdr",
       "Tooltip": "Toggle HDR. Key shows On/Off.",
       "States": [
@@ -187,7 +187,7 @@
     },
     {
       "Name": "Auto White Balance",
-      "UUID": "local.webcam-control.streamdeck.wb-auto",
+      "UUID": "io.github.markcsegal.webcam-control.streamdeck.wb-auto",
       "Icon": "icons/action-wb-auto",
       "Tooltip": "Toggle auto white balance. Key shows Auto or the Kelvin value.",
       "States": [
@@ -202,7 +202,7 @@
     },
     {
       "Name": "Warmer",
-      "UUID": "local.webcam-control.streamdeck.wb-warmer",
+      "UUID": "io.github.markcsegal.webcam-control.streamdeck.wb-warmer",
       "Icon": "icons/action-wb-warmer",
       "Tooltip": "Warmer look (+200 K, hold to repeat). Turns auto white balance off.",
       "States": [
@@ -217,7 +217,7 @@
     },
     {
       "Name": "Cooler",
-      "UUID": "local.webcam-control.streamdeck.wb-cooler",
+      "UUID": "io.github.markcsegal.webcam-control.streamdeck.wb-cooler",
       "Icon": "icons/action-wb-cooler",
       "Tooltip": "Cooler look (−200 K, hold to repeat). Turns auto white balance off.",
       "States": [
@@ -232,7 +232,7 @@
     },
     {
       "Name": "Brightness Up",
-      "UUID": "local.webcam-control.streamdeck.brightness-up",
+      "UUID": "io.github.markcsegal.webcam-control.streamdeck.brightness-up",
       "Icon": "icons/action-brightness-up",
       "Tooltip": "Brightness +5 (hold to repeat).",
       "States": [
@@ -247,7 +247,7 @@
     },
     {
       "Name": "Brightness Down",
-      "UUID": "local.webcam-control.streamdeck.brightness-down",
+      "UUID": "io.github.markcsegal.webcam-control.streamdeck.brightness-down",
       "Icon": "icons/action-brightness-down",
       "Tooltip": "Brightness −5 (hold to repeat).",
       "States": [
@@ -262,7 +262,7 @@
     },
     {
       "Name": "Brightness Reset",
-      "UUID": "local.webcam-control.streamdeck.brightness-reset",
+      "UUID": "io.github.markcsegal.webcam-control.streamdeck.brightness-reset",
       "Icon": "icons/action-brightness-reset",
       "Tooltip": "Reset brightness to the camera default.",
       "States": [
@@ -275,5 +275,6 @@
         "Keypad"
       ]
     }
-  ]
+  ],
+  "URL": "https://github.com/markcsegal/webcam-control"
 }

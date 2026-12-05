@@ -13,7 +13,7 @@ final class CameraModel: ObservableObject {
 
     @Published private(set) var cameras: [CameraRef] = []
     /// Remembered across launches (by serial, so changing USB ports is fine).
-    @Published var selectedID: String? = UserDefaults.standard.string(forKey: "selectedCamera")
+    @Published var selectedID: String? = SharedSettings.selectedCamera
     @Published private(set) var status: AIStatus?
     @Published private(set) var error: String?
 
@@ -50,7 +50,12 @@ final class CameraModel: ObservableObject {
     }
 
     /// Read camera state at launch so the panel opens at its final size.
-    init() { refreshCameras() }
+    init() {
+        SharedSettings.migrateIfNeeded()
+        selectedID = SharedSettings.selectedCamera
+        panFollowsMirroredPreview = SharedSettings.panFollowsMirroredPreview
+        refreshCameras()
+    }
 
     // MARK: lifecycle
 
@@ -82,7 +87,7 @@ final class CameraModel: ObservableObject {
 
     func select(_ id: String) {
         selectedID = id
-        UserDefaults.standard.set(id, forKey: "selectedCamera")
+        SharedSettings.selectedCamera = id
         refreshCameras()
     }
 

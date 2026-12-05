@@ -9,7 +9,7 @@ import ObsbotKit
 //   (by Stream Deck)  -port N -pluginUUID X -registerEvent E -info JSON
 //   --render-icons <dir>   write the static manifest PNGs and exit
 
-let pluginID = "local.webcam-control.streamdeck"
+let pluginID = "io.github.markcsegal.webcam-control.streamdeck"
 
 // MARK: static icon export
 
@@ -141,11 +141,11 @@ final class Plugin {
     /// Follows the camera selected in the menu bar app, else the first one.
     private func camera() -> UVCDevice? {
         if let d = device, UVCDevice.list(vendorID: d.info.vendorID).contains(where: { $0.locationID == d.info.locationID }) {
-            let wanted = UserDefaults(suiteName: "local.webcam-control")?.string(forKey: "selectedCamera")
+            let wanted = SharedSettings.selectedCamera
             if wanted == nil || wanted == d.persistentID { return d }
         }
         let all = Obsbot.cameras()
-        let wanted = UserDefaults(suiteName: "local.webcam-control")?.string(forKey: "selectedCamera")
+        let wanted = SharedSettings.selectedCamera
         device = all.first(where: { $0.persistentID == wanted }) ?? all.first
         manual = device.map(ManualControl.init)
         return device
