@@ -135,8 +135,23 @@ do {
                     last = now
                 }
             }
+        case "set":
+            // Raw vendor write, zero-padded to the device-reported length. For
+            // protocol research only: send known command shapes, never fuzz.
+            guard rest.count >= 3, let sel = UInt8(rest[1]) else { fail("usage: obsbotctl xu set <selector> <hex bytes...>") }
+            let bytes = rest.dropFirst(2).joined().replacingOccurrences(of: " ", with: "")
+            guard bytes.count % 2 == 0, !bytes.isEmpty else { fail("hex bytes must be whole bytes, e.g. 01 01 01") }
+            var payload: [UInt8] = []
+            var idx = bytes.startIndex
+            while idx < bytes.endIndex {
+                let next = bytes.index(idx, offsetBy: 2)
+                guard let v = UInt8(bytes[idx..<next], radix: 16) else { fail("bad hex '\(bytes[idx..<next])'") }
+                payload.append(v); idx = next
+            }
+            try cam.writeVendor(selector: sel, payload: payload)
+            print("wrote \(payload.count) bytes to selector \(sel)")
         default:
-            fail("usage: obsbotctl xu get <selector> | xu watch [selector]")
+            fail("usage: obsbotctl xu get <selector> | xu watch [selector] | xu set <selector> <hex...>")
         }
 
     default:

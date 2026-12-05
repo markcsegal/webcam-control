@@ -42,6 +42,49 @@ XU selector snapshot (GET_CUR, idle, tracking state unknown at the time):
 - sel 6: `27 00 00 02 00 00 00 00 01 03 1e 00 00 01 01 00 00 00 00 00 01 00 21 00 00 01 03 00 00 00 00 1e 00 01 00 00 00 00 44 06 00 ...`, which looks like a live status block
 - sel 7: `06 00 ...`
 
+### Selector 6 status block: byte map (Meet 2)
+
+Method: toggle one setting in OBSBOT Center, snapshot `obsbotctl xu get 6`, diff.
+
+| Byte | Meaning | Values | Confidence |
+|---|---|---|---|
+| 4 | current zoom (mirrors standard CT zoom) | 0–100; counts up/down while auto-framing zooms | verified |
+| 6 | HDR | 0 off, 1 on | **verified** (on→off→round trip) |
+| 13 | autofocus area | 1 face, 0 global | **verified** (face↔global round trip) |
+| 14 | autofocus enabled (OBSBOT-side; standard `focus-auto` stayed 1 regardless) | 1 on, 0 off | likely |
+| 24 | framing: single (1) vs group/off (0) | see table below | **verified** |
+| 28 | framing sub-mode | see table below | **verified** |
+| 32 | framing summary (single flag in high nibble, sub-mode in low) | see table below | **verified** |
+| 17 | flickers during framing transitions | — | unknown |
+
+AI framing modes (status bytes 24 / 28 / 32):
+
+| Mode | 24 | 28 | 32 |
+|---|---|---|---|
+| off | 00 | 00 | 00 |
+| group | 00 | ff | ff |
+| single close-up | 01 | 00 | 10 |
+| single upper body | 01 | 01 | 11 |
+
+### Writes (Meet 2): verified 2026-12-04
+
+The Meet 4K command format works on the Meet 2 at **XU unit 2, selector 6**
+(SET_CUR, 60 bytes, `[param, nbytes, data...]` zero-padded). Every write below
+was confirmed by reading selector 6 back. They also work while OBSBOT Center is running.
+
+| Command | Bytes | Status effect |
+|---|---|---|
+| HDR on / off | `01 01 01` / `01 01 00` | byte 6 → 1 / 0 |
+| Framing: group | `0d 02 00 ff` | 24/28/32 → 00/ff/ff |
+| Framing: single close-up | `0d 02 01 00` | → 01/00/10 |
+| Framing: single upper body | `0d 02 01 01` | → 01/01/11 |
+
+Not yet tested: tracking fully off (state 00/00/00), focus area (byte 13), and
+the Meet 4K `00 01 xx` effect command.
+
+Passive watching is noisy: live state (zoom animation) changes on its own, so
+match one click to one snapshot.
+
 ## Prior art (reported, unverified)
 
 - **samliddicott/meet4k** (LGPL-2.1, Rust/Linux), for the **Meet 4K**. Uses XU

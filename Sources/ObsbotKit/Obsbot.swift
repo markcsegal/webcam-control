@@ -48,4 +48,13 @@ extension UVCDevice {
         let len = Int(lenBytes[0]) | Int(lenBytes.count > 1 ? lenBytes[1] : 0) << 8
         return try get(.getCur, unit: u, selector: selector, length: len)
     }
+
+    /// Write to a vendor XU selector; payload is zero-padded to the device-reported length.
+    public func writeVendor(selector: UInt8, payload: [UInt8], unit: UInt8? = nil) throws {
+        guard let u = unit ?? vendorUnit?.id else { throw UVCError.unsupported("vendor extension unit") }
+        let lenBytes = try get(.getLen, unit: u, selector: selector, length: 2)
+        let len = Int(lenBytes[0]) | Int(lenBytes.count > 1 ? lenBytes[1] : 0) << 8
+        guard payload.count <= len else { throw UVCError.invalidValue("payload longer than \(len) bytes") }
+        try set(unit: u, selector: selector, data: payload + [UInt8](repeating: 0, count: len - payload.count))
+    }
 }
