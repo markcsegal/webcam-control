@@ -53,6 +53,7 @@ if let i = argv.firstIndex(of: "--preview"), i + 1 < argv.count {
         ("8", .warmer, Icons.keyBackground, Icons.white, "4900K"),
         ("9", .cooler, Icons.keyBackground, Icons.white, "Auto"),
         ("10", .brightReset, Icons.keyBackground, Icons.white, "Reset 50"),
+        ("11", .manual, Icons.keyBackground, Icons.white, "Manual"),
     ]
     for (n, g, bg, fg, l) in samples {
         try! Icons.png(g, size: 144, background: bg, foreground: fg, label: l).write(to: dir.appendingPathComponent("p\(n).png"))

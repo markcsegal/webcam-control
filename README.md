@@ -1,7 +1,10 @@
 # Webcam Control
 
-Control your **OBSBOT** webcam on macOS **without OBSBOT's software**: no account,
-no vendor app running in the background, nothing sent over the network.
+**An open-source OBSBOT Center alternative for Mac.** Control your OBSBOT Meet 2 or
+Meet SE webcam from the menu bar or a Stream Deck **without OBSBOT's software**:
+no account, no vendor app running in the background, nothing sent over the network.
+
+<!-- MENU_SCREENSHOT -->
 
 - **Menu bar app**: AI tracking or manual mode, framing (close-up / upper body /
   group), manual aim and zoom, HDR, white balance, brightness. Opens at login if you want.
@@ -23,6 +26,13 @@ no vendor app running in the background, nothing sent over the network.
 AI commands are only sent to models verified on real hardware. Other OBSBOT cameras
 get the standard webcam controls every UVC camera supports. To help add a model,
 run `webcamctl info` and `webcamctl xu get 6` and open an issue with the output.
+
+## Why
+
+OBSBOT Center wants an account, runs in the background and talks to the internet,
+just to switch your webcam's framing mode. This project replaces it, and OBSBOT's
+Stream Deck plugin, with small native tools that talk to the camera over USB and
+nothing else.
 
 ## How it works
 
@@ -50,11 +60,11 @@ swift build -c release           # CLI at .build/release/webcamctl
 
 ### Stream Deck layout idea (6-key Mini)
 
-```
-Main:    ◀ Back │ AI Framing │ Manual ▸ (a Stream Deck folder)
-Manual:  ◀ Back │ Aim Up     │ Zoom (tap in, hold out)
-         Aim Left │ Aim Down │ Aim Right
-```
+![Stream Deck keys: AI Framing, Manual, HDR, white balance, brightness; manual folder with aim arrows and zoom](docs/images/streamdeck.png)
+
+Put **AI Framing** on the main page (each press cycles close-up → upper body →
+group) and make **Manual** a Stream Deck folder holding the arrows and
+**Zoom (tap in, hold out)**. HDR, white balance and brightness keys are optional.
 
 ## CLI
 
