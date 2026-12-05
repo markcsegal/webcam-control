@@ -80,7 +80,8 @@ struct MenuView: View {
             .pickerStyle(.segmented)
             .labelsHidden()
 
-            if model.tracking {
+            // Both panels always occupy layout so switching modes never resizes the window.
+            ZStack(alignment: .topLeading) {
                 Picker("Framing", selection: Binding(
                     get: { model.status?.framing ?? .off },
                     set: { model.setFraming($0) })
@@ -91,7 +92,9 @@ struct MenuView: View {
                 }
                 .pickerStyle(.radioGroup)
                 .labelsHidden()
-            } else {
+                .opacity(model.tracking ? 1 : 0)
+                .allowsHitTesting(model.tracking)
+
                 HStack(alignment: .center, spacing: 14) {
                     dpad
                     VStack(alignment: .leading, spacing: 2) {
@@ -101,7 +104,10 @@ struct MenuView: View {
                         }
                     }
                 }
+                .opacity(model.tracking ? 0 : 1)
+                .allowsHitTesting(!model.tracking)
             }
+            .frame(maxWidth: .infinity, alignment: .topLeading)
         }
     }
 
@@ -133,44 +139,52 @@ struct MenuView: View {
     }
 
     private var imageSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
             Toggle("HDR", isOn: Binding(get: { model.status?.hdr ?? false }, set: { model.setHDR($0) }))
                 .toggleStyle(.switch)
 
-            HStack {
-                Text("White balance")
-                Spacer()
-                Toggle("Auto", isOn: Binding(get: { model.wbAuto }, set: { model.setWBAuto($0) }))
-                    .toggleStyle(.checkbox)
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                if !model.wbAuto {
-                    Text("\(Int(model.wbKelvin)) K").font(.caption).foregroundStyle(.secondary)
+            autoRow("White balance", detail: model.wbAuto ? nil : "\(Int(model.wbKelvin)) K",
+                    isAuto: Binding(get: { model.wbAuto }, set: { model.setWBAuto($0) }))
+            if !model.wbAuto {
+                VStack(alignment: .leading, spacing: 2) {
+                    Slider(value: $model.wbKelvin, in: model.wbRange) { editing in
+                        if !editing { model.applyKelvin() }
+                    }
+                    // Kelvin describes the room's light; the camera compensates.
+                    // Low K = image shifts cooler, high K = warmer.
+                    LinearGradient(colors: [Color(red: 0.55, green: 0.7, blue: 1.0), .white,
+                                            Color(red: 1.0, green: 0.78, blue: 0.45)],
+                                   startPoint: .leading, endPoint: .trailing)
+                        .frame(height: 4)
+                        .clipShape(Capsule())
+                    HStack {
+                        Text("cooler").font(.caption2).foregroundStyle(.secondary)
+                        Spacer()
+                        Text("warmer").font(.caption2).foregroundStyle(.secondary)
+                    }
                 }
-                Slider(value: $model.wbKelvin, in: model.wbRange) { editing in
-                    if !editing { model.applyKelvin() }
-                }
-                // The Kelvin value describes the room's light; the camera compensates.
-                // Low K = image shifts cooler, high K = image shifts warmer.
-                LinearGradient(colors: [Color(red: 0.55, green: 0.7, blue: 1.0), .white,
-                                        Color(red: 1.0, green: 0.78, blue: 0.45)],
-                               startPoint: .leading, endPoint: .trailing)
-                    .frame(height: 4)
-                    .clipShape(Capsule())
-                    .opacity(model.wbAuto ? 0.4 : 1)
-                HStack {
-                    Text("cooler").font(.caption2).foregroundStyle(.secondary)
-                    Spacer()
-                    Text("warmer").font(.caption2).foregroundStyle(.secondary)
-                }
+                .transition(.opacity.combined(with: .move(edge: .top)))
             }
 
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Brightness \(Int(model.brightness))").font(.caption).foregroundStyle(.secondary)
+            autoRow("Brightness", detail: model.brightnessAuto ? nil : "\(Int(model.brightness))",
+                    isAuto: Binding(get: { model.brightnessAuto }, set: { model.setBrightnessAuto($0) }))
+            if !model.brightnessAuto {
                 Slider(value: $model.brightness, in: model.brightnessRange) { editing in
                     if !editing { model.applyBrightness() }
                 }
+                .transition(.opacity.combined(with: .move(edge: .top)))
             }
+        }
+        .animation(.easeInOut(duration: 0.18), value: model.wbAuto)
+        .animation(.easeInOut(duration: 0.18), value: model.brightnessAuto)
+    }
+
+    private func autoRow(_ title: String, detail: String?, isAuto: Binding<Bool>) -> some View {
+        HStack {
+            Text(title)
+            if let detail { Text(detail).font(.caption).foregroundStyle(.secondary) }
+            Spacer()
+            Toggle("Auto", isOn: isAuto).toggleStyle(.checkbox)
         }
     }
 

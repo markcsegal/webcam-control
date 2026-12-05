@@ -24,6 +24,10 @@ final class CameraModel: ObservableObject {
     @Published var wbRange: ClosedRange<Double> = 2000...10000
     @Published var brightness: Double = 50
     @Published var brightnessRange: ClosedRange<Double> = 0...100
+    /// The camera has no auto brightness; "Auto" means the factory default.
+    @Published var brightnessDefault: Double = 50
+    /// UI state: slider hidden while brightness sits at its default.
+    @Published var brightnessAuto = true
 
     /// Requested pan/tilt in degrees. The camera's readback lags (it moves smoothly)
     /// and reports pan with inverted sign, so we keep our own target.
@@ -94,6 +98,8 @@ final class CameraModel: ObservableObject {
             if let b = try? d.read(.brightness) {
                 brightness = Double(b.current)
                 if let lo = b.min, let hi = b.max, lo < hi { brightnessRange = Double(lo)...Double(hi) }
+                if let d = b.defaultValue { brightnessDefault = Double(d) }
+                if brightness != brightnessDefault { brightnessAuto = false }
             }
             error = nil
         } catch {
@@ -175,6 +181,14 @@ final class CameraModel: ObservableObject {
         perform("White balance") { d in
             if wbAuto { try d.write(.whiteBalanceAuto, 0); wbAuto = false }
             try d.write(.whiteBalance, Int((wbKelvin / 100).rounded() * 100))
+        }
+    }
+
+    func setBrightnessAuto(_ on: Bool) {
+        brightnessAuto = on
+        if on {
+            brightness = brightnessDefault
+            applyBrightness()
         }
     }
 
