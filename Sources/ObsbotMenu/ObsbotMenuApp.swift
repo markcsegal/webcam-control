@@ -149,10 +149,23 @@ struct MenuView: View {
                 Slider(value: $model.wbKelvin, in: model.wbRange) { editing in
                     if !editing { model.applyKelvin() }
                 }
+                // The Kelvin value describes the room's light; the camera compensates.
+                // Low K = image shifts cooler, high K = image shifts warmer.
+                LinearGradient(colors: [Color(red: 0.55, green: 0.7, blue: 1.0), .white,
+                                        Color(red: 1.0, green: 0.78, blue: 0.45)],
+                               startPoint: .leading, endPoint: .trailing)
+                    .frame(height: 4)
+                    .clipShape(Capsule())
+                    .opacity(model.wbAuto ? 0.4 : 1)
+                HStack {
+                    Text("cooler look").font(.caption2).foregroundStyle(.secondary)
+                    Spacer()
+                    Text("warmer look").font(.caption2).foregroundStyle(.secondary)
+                }
                 HStack(spacing: 6) {
-                    preset("Warm", 3200)
-                    preset("Daylight", 5000)
-                    preset("Cool", 6500)
+                    preset("Lamp", 3200, "Indoor / evening light (≈3200 K)")
+                    preset("Daylight", 5000, "Window or daylight bulbs (≈5000 K)")
+                    preset("Shade", 6500, "Overcast or bluish light (≈6500 K)")
                 }
             }
 
@@ -165,9 +178,10 @@ struct MenuView: View {
         }
     }
 
-    private func preset(_ name: String, _ k: Double) -> some View {
+    private func preset(_ name: String, _ k: Double, _ help: String) -> some View {
         Button(name) { model.setKelvinPreset(k) }
             .controlSize(.small)
+            .help(help)
     }
 
     private var footer: some View {
