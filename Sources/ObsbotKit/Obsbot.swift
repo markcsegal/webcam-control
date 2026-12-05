@@ -8,6 +8,7 @@ public enum Obsbot {
     /// Known product IDs. Others with the vendor ID still work for standard controls.
     public static let models: [UInt16: String] = [
         0xFEFB: "Meet 2",
+        0xFEFE: "Meet SE",
         0xFEFC: "Tail 2",
         0xFEF3: "Meet 4K", // reported (6e30:fef3), unverified
     ]
@@ -15,7 +16,7 @@ public enum Obsbot {
     /// Models whose vendor (AI) command set has been verified on real hardware.
     /// Other models get standard UVC controls only, so we never send untested
     /// vendor writes to a camera. See docs/PROTOCOL.md before adding one.
-    public static let aiVerifiedProducts: Set<UInt16> = [0xFEFB]
+    public static let aiVerifiedProducts: Set<UInt16> = [0xFEFB, 0xFEFE]
 
     /// Names for a list of cameras, adding a serial suffix when two share a model name.
     public static func displayNames(_ cams: [UVCDevice]) -> [String] {

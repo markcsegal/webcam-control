@@ -8,7 +8,8 @@ import Foundation
 public final class ManualControl {
     public let device: UVCDevice
     public var aimStep: Double = 2      // degrees per nudge
-    public var zoomStep: Int = 5        // zoom units per step
+    /// Zoom units per step: ~20 steps across the camera's range (Meet 2: 5, Meet SE: 1).
+    public var zoomStep: Int { max(1, (zoomRange.upperBound - zoomRange.lowerBound) / 20) }
 
     private var aim = PanTilt(pan: 0, tilt: 0)
     private var zoom = 0
@@ -16,7 +17,10 @@ public final class ManualControl {
     private var lastMove = Date.distantPast
     private let idleResync: TimeInterval = 1.0
 
-    public init(device: UVCDevice) { self.device = device }
+    public init(device: UVCDevice) {
+        self.device = device
+        if let z = try? device.read(.zoom), let lo = z.min, let hi = z.max, lo < hi { zoomRange = lo...hi }
+    }
 
     private func syncIfIdle() {
         guard Date().timeIntervalSince(lastMove) > idleResync else { return }

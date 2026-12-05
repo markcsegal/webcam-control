@@ -94,6 +94,20 @@ with AI tracking off. Moves are animated, so an immediate GET_CUR returns the
 in-flight position. **Pan reads back with inverted sign** (set +10° → reads
 −10°); tilt matches. Zoom readback lags the same way.
 
+## OBSBOT Meet SE (USB 3564:fefe): verified 2026-12-04
+
+Same descriptor layout as the Meet 2: VC interface 0, CT unit 1, PU unit 3,
+XU unit 2 with GUID `{9A1E7291-6843-4683-6D92-39BC7906EE49}`, selectors 1–7 (60 bytes).
+Same standard controls, except **zoom range 0–12** (Meet 2: 0–100). Pan/tilt ±180°, 1° steps.
+
+The selector 6 status block has the same structure. Bytes 4/6/13/14/24/28/32 mean the same.
+Model-specific differences seen at idle: byte 10 (0x78 vs 0x1e), 15, 22 and 33. Meaning unknown.
+
+Verified writes (selector 6, read back): HDR `01 01 01`/`01 01 00` → byte 6;
+tracking `00 01 02` (resumed last mode, group) / `00 01 00` → 00/00/00;
+group `0d 02 00 ff` → 00/ff/ff; close-up `0d 02 01 00` → 01/00/10;
+upper body `0d 02 01 01` → 01/01/11. Identical to the Meet 2.
+
 ## Prior art (reported, unverified)
 
 - **samliddicott/meet4k** (LGPL-2.1, Rust/Linux), for the **Meet 4K**. Uses XU
