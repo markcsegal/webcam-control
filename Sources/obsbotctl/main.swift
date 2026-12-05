@@ -9,6 +9,7 @@ USAGE
   obsbotctl track on|off|toggle          AI tracking (on resumes last framing mode)
   obsbotctl frame off|group|closeup|upper
   obsbotctl hdr on|off|toggle
+  obsbotctl pantilt [<pan°> <tilt°>]     manual aim (tracking off; best when zoomed)
   obsbotctl list                         connected OBSBOT cameras
   obsbotctl info                         descriptor layout: units, vendor XU, supported controls
   obsbotctl get [control ...]            read controls (all supported if none given)
@@ -159,6 +160,17 @@ do {
         }
         try cam.setHDR(on)
         print("hdr \(on ? "on" : "off")")
+
+    case "pantilt":
+        let cam = try Obsbot.camera(matching: cameraQuery)
+        if rest.count == 2, let p = Double(rest[0]), let t = Double(rest[1]) {
+            try cam.setPanTilt(PanTilt(pan: p, tilt: t))
+        } else if !rest.isEmpty {
+            fail("usage: obsbotctl pantilt [<pan°> <tilt°>]")
+        }
+        let pt = try cam.readPanTilt()
+        let r = try cam.panTiltRange()
+        print(String(format: "pan %.1f°  tilt %.1f°   [±%.0f°, step %.1f°]", pt.pan, pt.tilt, r.max.pan, r.step))
 
     case "xu":
         let cam = try Obsbot.camera(matching: cameraQuery)

@@ -1,0 +1,189 @@
+import Foundation
+import ObsbotKit
+import SwiftUI
+
+/// Drives the menu bar UI. All USB I/O is short synchronous control transfers
+/// (a few ms), so it runs on the main actor.
+@MainActor
+final class CameraModel: ObservableObject {
+    struct CameraRef: Hashable, Identifiable {
+        let id: UInt32 // USB location ID
+        let name: String
+    }
+
+    @Published private(set) var cameras: [CameraRef] = []
+    @Published var selectedID: UInt32?
+    @Published private(set) var status: AIStatus?
+    @Published private(set) var error: String?
+
+    // Sliders / toggles (mirrors of camera state, written on change).
+    @Published var zoom: Double = 0
+    @Published var zoomRange: ClosedRange<Double> = 0...100
+    @Published var wbAuto = true
+    @Published var wbKelvin: Double = 5000
+    @Published var wbRange: ClosedRange<Double> = 2000...10000
+    @Published var brightness: Double = 50
+    @Published var brightnessRange: ClosedRange<Double> = 0...100
+
+    /// Requested pan/tilt in degrees. The camera's readback lags (it moves smoothly)
+    /// and reports pan with inverted sign, so we keep our own target.
+    @Published private(set) var aim = PanTilt(pan: 0, tilt: 0)
+    private(set) var aimStep: Double = 1
+
+    private var device: UVCDevice?
+    private var timer: Timer?
+    private var lastWrite = Date.distantPast
+
+    var tracking: Bool { status?.tracking ?? false }
+    var hasCamera: Bool { device != nil }
+    var cameraName: String { device?.modelName ?? "No camera" }
+
+    // MARK: lifecycle
+
+    func start() {
+        refreshCameras()
+        timer?.invalidate()
+        timer = Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.poll() }
+        }
+    }
+
+    func stop() {
+        timer?.invalidate()
+        timer = nil
+    }
+
+    func refreshCameras() {
+        let found = Obsbot.cameras()
+        cameras = found.map { CameraRef(id: $0.info.locationID, name: $0.modelName) }
+        if let sel = selectedID, let dev = found.first(where: { $0.info.locationID == sel }) {
+            device = dev
+        } else {
+            device = found.first
+            selectedID = device?.info.locationID
+        }
+        readAll()
+    }
+
+    func select(_ id: UInt32) {
+        selectedID = id
+        refreshCameras()
+    }
+
+    /// Periodic sync so changes made elsewhere (Stream Deck, CLI) show up.
+    /// Skipped briefly after our own writes so sliders don't jump mid-drag.
+    private func poll() {
+        guard Date().timeIntervalSince(lastWrite) > 2 else { return }
+        if device == nil || (try? device?.aiStatus()) == nil { refreshCameras(); return }
+        readAll()
+    }
+
+    private func readAll() {
+        guard let d = device else { status = nil; return }
+        do {
+            status = try d.aiStatus()
+            if let z = try? d.read(.zoom) {
+                zoom = Double(z.current)
+                if let lo = z.min, let hi = z.max, lo < hi { zoomRange = Double(lo)...Double(hi) }
+            }
+            if let a = try? d.read(.whiteBalanceAuto) { wbAuto = a.current != 0 }
+            if let k = try? d.read(.whiteBalance) {
+                wbKelvin = Double(k.current)
+                if let lo = k.min, let hi = k.max, lo < hi { wbRange = Double(lo)...Double(hi) }
+            }
+            if let b = try? d.read(.brightness) {
+                brightness = Double(b.current)
+                if let lo = b.min, let hi = b.max, lo < hi { brightnessRange = Double(lo)...Double(hi) }
+            }
+            error = nil
+        } catch {
+            self.error = "\(error)"
+        }
+    }
+
+    private func perform(_ what: String, _ body: (UVCDevice) throws -> Void) {
+        guard let d = device else { error = "No OBSBOT camera connected"; return }
+        do {
+            try body(d)
+            lastWrite = Date()
+            error = nil
+        } catch {
+            self.error = "\(what): \(error)"
+        }
+    }
+
+    // MARK: AI
+
+    func setTracking(_ on: Bool) {
+        perform("Tracking") { try $0.setTracking(on) }
+        status = try? device?.aiStatus()
+    }
+
+    /// Choosing a framing mode always means "track me like this".
+    func setFraming(_ f: Framing) {
+        perform("Framing") { d in
+            try d.setFraming(f)
+            if f != .off, try d.aiStatus().framing == .off { try d.setTracking(true) }
+        }
+        status = try? device?.aiStatus()
+    }
+
+    func setHDR(_ on: Bool) {
+        perform("HDR") { try $0.setHDR(on) }
+        status = try? device?.aiStatus()
+    }
+
+    // MARK: manual framing
+
+    /// Stop tracking and hold the current shot, ready for manual zoom/aim.
+    func holdFraming() {
+        perform("Hold") { d in
+            try d.setTracking(false)
+            if let pt = try? d.readPanTilt() { aim = PanTilt(pan: -pt.pan, tilt: pt.tilt) }
+            if let r = try? d.panTiltRange() { aimStep = r.step }
+        }
+        status = try? device?.aiStatus()
+    }
+
+    func nudge(pan dp: Double, tilt dt: Double) {
+        if tracking { holdFraming() }
+        let next = PanTilt(pan: aim.pan + dp * aimStep * 2, tilt: aim.tilt + dt * aimStep * 2)
+        perform("Aim") { try $0.setPanTilt(next) }
+        aim = next
+    }
+
+    func recenter() {
+        if tracking { holdFraming() }
+        let center = PanTilt(pan: 0, tilt: 0)
+        perform("Aim") { try $0.setPanTilt(center) }
+        aim = center
+    }
+
+    func applyZoom() {
+        perform("Zoom") { try $0.write(.zoom, Int(zoom.rounded())) }
+    }
+
+    // MARK: image
+
+    func setWBAuto(_ on: Bool) {
+        wbAuto = on
+        perform("White balance") { try $0.write(.whiteBalanceAuto, on ? 1 : 0) }
+        if !on { applyKelvin() }
+    }
+
+    func applyKelvin() {
+        perform("White balance") { d in
+            if wbAuto { try d.write(.whiteBalanceAuto, 0); wbAuto = false }
+            try d.write(.whiteBalance, Int((wbKelvin / 100).rounded() * 100))
+        }
+    }
+
+    func setKelvinPreset(_ k: Double) {
+        wbKelvin = k
+        applyKelvin()
+    }
+
+    func applyBrightness() {
+        perform("Brightness") { try $0.write(.brightness, Int(brightness.rounded())) }
+    }
+}

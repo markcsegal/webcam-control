@@ -1,0 +1,48 @@
+#!/bin/zsh
+# Build the menu bar app as a proper .app bundle (no Dock icon) and install it
+# to ~/Applications. Ad-hoc signed; nothing leaves this machine.
+set -euo pipefail
+cd "${0:A:h}/.."
+
+APP_NAME="OBSBOT Control"
+BUNDLE_ID="local.obsbot-control.menu"
+OUT="build/${APP_NAME}.app"
+
+swift build -c release --product ObsbotMenu
+swift build -c release --product obsbotctl
+
+rm -rf "$OUT"
+mkdir -p "$OUT/Contents/MacOS" "$OUT/Contents/Resources"
+cp .build/release/ObsbotMenu "$OUT/Contents/MacOS/ObsbotMenu"
+# Bundle the CLI too so the Stream Deck plugin can find a stable path later.
+cp .build/release/obsbotctl "$OUT/Contents/Resources/obsbotctl"
+
+VERSION=$(git describe --tags --always 2>/dev/null || echo dev)
+cat > "$OUT/Contents/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>${APP_NAME}</string>
+  <key>CFBundleDisplayName</key><string>${APP_NAME}</string>
+  <key>CFBundleIdentifier</key><string>${BUNDLE_ID}</string>
+  <key>CFBundleExecutable</key><string>ObsbotMenu</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>0.1</string>
+  <key>CFBundleVersion</key><string>${VERSION}</string>
+  <key>LSMinimumSystemVersion</key><string>14.0</string>
+  <key>LSUIElement</key><true/>
+  <key>NSHighResolutionCapable</key><true/>
+</dict>
+</plist>
+PLIST
+
+codesign --force --deep --sign - "$OUT"
+
+DEST="$HOME/Applications/${APP_NAME}.app"
+mkdir -p "$HOME/Applications"
+pkill -x ObsbotMenu 2>/dev/null || true
+rm -rf "$DEST"
+cp -R "$OUT" "$DEST"
+echo "Installed: $DEST"
+[[ "${1:-}" == "--open" ]] && open "$DEST"

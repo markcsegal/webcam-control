@@ -87,6 +87,13 @@ Not yet mapped: write command for focus area (byte 13, face/global).
 Passive watching is noisy: live state (zoom animation) changes on its own, so
 match one click to one snapshot.
 
+### Pan/tilt (standard CT_PANTILT_ABSOLUTE, unit 1 sel 0x0D): verified 2026-12-04
+
+Range ±648000 arc-sec (±180°), resolution 3600 (1°), default 0/0. Takes effect
+with AI tracking off. Moves are animated, so an immediate GET_CUR returns the
+in-flight position. **Pan reads back with inverted sign** (set +10° → reads
+−10°); tilt matches. Zoom readback lags the same way.
+
 ## Prior art (reported, unverified)
 
 - **samliddicott/meet4k** (LGPL-2.1, Rust/Linux), for the **Meet 4K**. Uses XU

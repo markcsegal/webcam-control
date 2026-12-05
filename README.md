@@ -15,6 +15,7 @@ OBSBOT Center and the vendor Stream Deck plugin.
 Sources/CUVC        C shim over IOKit: enumerate, read descriptors, control transfers
 Sources/ObsbotKit   Swift core: descriptor parsing, standard UVC controls, vendor XU access
 Sources/obsbotctl   CLI
+Sources/ObsbotMenu  Menu bar app (SwiftUI); scripts/build-app.sh bundles + installs to ~/Applications
 docs/PROTOCOL.md    What we know about the hardware (findings log)
 ```
 
@@ -42,5 +43,6 @@ swift build -c release
 | White balance (auto / Kelvin), brightness, contrast, saturation, sharpness, gain, backlight, anti-flicker, exposure, focus, zoom | Working (standard UVC) |
 | AI tracking on/off, framing (group / close-up / upper body), HDR | Working on Meet 2 (vendor XU, see docs/PROTOCOL.md) |
 | Face vs global focus | Readable; write not yet mapped |
-| Menu bar app | Planned |
+| Menu bar app (`scripts/build-app.sh --open`) | Working: tracking, framing, manual hold/zoom/aim, HDR, white balance, brightness |
+| Manual pan/tilt | Working (standard UVC; only applies with tracking off) |
 | Stream Deck plugin | Planned |
