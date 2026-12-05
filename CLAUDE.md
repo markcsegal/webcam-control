@@ -130,9 +130,13 @@ Decided:
   Store only if there's demand (it would need sandboxing plus the
   `com.apple.security.device.usb` entitlement, and app review).
 
+- **Public since 2026-12-04**: https://github.com/markcsegal/webcam-control, with
+  release **v0.1.1** published (app, plugin, CLI, SHA256SUMS). Repo topics and a
+  search-friendly description are set; the README has real screenshots.
+
 Next:
-1. **Go public** (waiting on the owner's go-ahead): flip the repo to public, then
-   create a GitHub release with `build/release/*`.
+1. Announce: Reddit (r/streamdeck, r/macapps, OBSBOT communities), Show HN.
+   Drafts were written in the session that went public.
 2. Elgato Marketplace submission (Maker account, store assets; plugin is macOS-only).
 3. Optional: a Homebrew cask.
 4. Ideas: saved-shot key (recall zoom + aim); face/global focus **write**
