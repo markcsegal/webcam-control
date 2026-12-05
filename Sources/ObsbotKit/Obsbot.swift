@@ -1,18 +1,20 @@
 import Foundation
 
-/// OBSBOT (Remo Tech) cameras. USB vendor ID 0x3564.
+/// OBSBOT (Remo Tech) cameras. Current vendor ID 0x3564; older models
+/// (original Meet 4K, per samliddicott/meet4k) reportedly use 0x6E30.
 public enum Obsbot {
-    public static let vendorID: UInt16 = 0x3564
+    public static let vendorIDs: [UInt16] = [0x3564, 0x6E30]
 
     /// Known product IDs. Others with the vendor ID still work for standard controls.
     public static let models: [UInt16: String] = [
         0xFEFB: "Meet 2",
         0xFEFC: "Tail 2",
+        0xFEF3: "Meet 4K", // reported (6e30:fef3), unverified
     ]
 
     /// All connected OBSBOT cameras that expose a UVC VideoControl interface.
     public static func cameras() -> [UVCDevice] {
-        UVCDevice.list(vendorID: vendorID).compactMap { info in
+        vendorIDs.flatMap { UVCDevice.list(vendorID: $0) }.compactMap { info in
             guard let dev = try? UVCDevice(info), dev.layout.cameraTerminal != nil || dev.layout.processingUnit != nil
             else { return nil }
             return dev
