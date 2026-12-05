@@ -116,7 +116,7 @@ needs a force-push, so prefer a new patch version.
 
 Commit messages end with the Claude co-author line when Claude made the change.
 
-## Status (2026-12-04)
+## Status (2026-12-05)
 
 Done:
 - Meet 2 and Meet SE fully working: CLI, menu bar app (open at login works),
@@ -124,7 +124,8 @@ Done:
 - Multi-camera support: AI gated per model, duplicate names get serial suffixes,
   selection remembered by serial
 - MIT license, public README, real IDs
-- Developer ID signing and notarization pipeline; **v0.1.1** artifacts notarized and accepted (in `build/release/`, not committed)
+- Developer ID signing and notarization pipeline (artifacts in `build/release/`, not committed)
+- App icon and drag-to-Applications DMG installer (v0.1.2)
 
 Decided:
 - Keep the git history as is (the owner is fine with their email being public).
@@ -133,7 +134,7 @@ Decided:
   `com.apple.security.device.usb` entitlement, and app review).
 
 - **Public since 2026-12-04**: https://github.com/markcsegal/webcam-control, with
-  release **v0.1.1** published (app, plugin, CLI, SHA256SUMS). Repo topics and a
+  latest release **v0.1.2** (2026-12-05: DMG, plugin, CLI, SHA256SUMS). Repo topics and a
   search-friendly description are set; the README has real screenshots.
 
 Next:
