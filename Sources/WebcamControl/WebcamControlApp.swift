@@ -3,7 +3,7 @@ import ServiceManagement
 import SwiftUI
 
 @main
-struct ObsbotMenuApp: App {
+struct WebcamControlApp: App {
     @StateObject private var model = CameraModel()
 
     var body: some Scene {

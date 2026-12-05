@@ -1,6 +1,6 @@
-# obsbot-control
+# Webcam Control
 
-Local, dependency-free control of OBSBOT webcams on macOS, built to replace
+Local, dependency-free control of OBSBOT webcams on macOS (menu bar app + CLI), built to replace
 OBSBOT Center and the vendor Stream Deck plugin.
 
 - No vendor SDK, no third-party libraries, no network access: only Apple's IOKit.
@@ -14,8 +14,8 @@ OBSBOT Center and the vendor Stream Deck plugin.
 ```
 Sources/CUVC        C shim over IOKit: enumerate, read descriptors, control transfers
 Sources/ObsbotKit   Swift core: descriptor parsing, standard UVC controls, vendor XU access
-Sources/obsbotctl   CLI
-Sources/ObsbotMenu  Menu bar app (SwiftUI); scripts/build-app.sh bundles + installs to ~/Applications
+Sources/webcamctl   CLI
+Sources/WebcamControl  Menu bar app (SwiftUI); scripts/build-app.sh bundles + installs to ~/Applications
 docs/PROTOCOL.md    What we know about the hardware (findings log)
 ```
 
@@ -25,15 +25,15 @@ Planned front-ends on top of `ObsbotKit`: a menu bar app and an Elgato Stream De
 
 ```sh
 swift build -c release
-.build/release/obsbotctl list
-.build/release/obsbotctl get
-.build/release/obsbotctl set wb-auto 0
-.build/release/obsbotctl set wb-temperature 5000
-.build/release/obsbotctl status
-.build/release/obsbotctl track toggle
-.build/release/obsbotctl frame closeup     # off | group | closeup | upper
-.build/release/obsbotctl hdr on
-.build/release/obsbotctl xu watch 6     # reverse-engineering aid: shows vendor state byte changes
+.build/release/webcamctl list
+.build/release/webcamctl get
+.build/release/webcamctl set wb-auto 0
+.build/release/webcamctl set wb-temperature 5000
+.build/release/webcamctl status
+.build/release/webcamctl track toggle
+.build/release/webcamctl frame closeup     # off | group | closeup | upper
+.build/release/webcamctl hdr on
+.build/release/webcamctl xu watch 6     # reverse-engineering aid: shows vendor state byte changes
 ```
 
 ## Status

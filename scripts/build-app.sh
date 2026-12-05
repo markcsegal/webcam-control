@@ -4,18 +4,18 @@
 set -euo pipefail
 cd "${0:A:h}/.."
 
-APP_NAME="OBSBOT Control"
-BUNDLE_ID="local.obsbot-control.menu"
+APP_NAME="Webcam Control"
+BUNDLE_ID="local.webcam-control"
 OUT="build/${APP_NAME}.app"
 
-swift build -c release --product ObsbotMenu
-swift build -c release --product obsbotctl
+swift build -c release --product WebcamControl
+swift build -c release --product webcamctl
 
 rm -rf "$OUT"
 mkdir -p "$OUT/Contents/MacOS" "$OUT/Contents/Resources"
-cp .build/release/ObsbotMenu "$OUT/Contents/MacOS/ObsbotMenu"
+cp .build/release/WebcamControl "$OUT/Contents/MacOS/WebcamControl"
 # Bundle the CLI too so the Stream Deck plugin can find a stable path later.
-cp .build/release/obsbotctl "$OUT/Contents/Resources/obsbotctl"
+cp .build/release/webcamctl "$OUT/Contents/Resources/webcamctl"
 
 VERSION=$(git describe --tags --always 2>/dev/null || echo dev)
 cat > "$OUT/Contents/Info.plist" <<PLIST
@@ -26,7 +26,7 @@ cat > "$OUT/Contents/Info.plist" <<PLIST
   <key>CFBundleName</key><string>${APP_NAME}</string>
   <key>CFBundleDisplayName</key><string>${APP_NAME}</string>
   <key>CFBundleIdentifier</key><string>${BUNDLE_ID}</string>
-  <key>CFBundleExecutable</key><string>ObsbotMenu</string>
+  <key>CFBundleExecutable</key><string>WebcamControl</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>0.1</string>
   <key>CFBundleVersion</key><string>${VERSION}</string>
@@ -42,6 +42,7 @@ codesign --force --deep --sign - "$OUT"
 DEST="$HOME/Applications/${APP_NAME}.app"
 mkdir -p "$HOME/Applications"
 pkill -x ObsbotMenu 2>/dev/null || true
+pkill -x WebcamControl 2>/dev/null || true
 rm -rf "$DEST"
 cp -R "$OUT" "$DEST"
 echo "Installed: $DEST"

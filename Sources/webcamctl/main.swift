@@ -2,20 +2,20 @@ import Foundation
 import ObsbotKit
 
 let usage = """
-obsbotctl — local control for OBSBOT webcams (no vendor software, no network)
+webcamctl — Webcam Control CLI for OBSBOT webcams (no vendor software, no network)
 
 USAGE
-  obsbotctl status                       AI tracking, framing, HDR, focus, zoom
-  obsbotctl track on|off|toggle          AI tracking (on resumes last framing mode)
-  obsbotctl frame off|group|closeup|upper
-  obsbotctl hdr on|off|toggle
-  obsbotctl pantilt [<pan°> <tilt°>]     manual aim (tracking off; best when zoomed)
-  obsbotctl list                         connected OBSBOT cameras
-  obsbotctl info                         descriptor layout: units, vendor XU, supported controls
-  obsbotctl get [control ...]            read controls (all supported if none given)
-  obsbotctl set <control> <value>        write a standard control
-  obsbotctl xu get <selector>            hex dump of a vendor XU selector (read-only)
-  obsbotctl xu watch [selector]          poll a vendor selector (default 6), print byte changes
+  webcamctl status                       AI tracking, framing, HDR, focus, zoom
+  webcamctl track on|off|toggle          AI tracking (on resumes last framing mode)
+  webcamctl frame off|group|closeup|upper
+  webcamctl hdr on|off|toggle
+  webcamctl pantilt [<pan°> <tilt°>]     manual aim (tracking off; best when zoomed)
+  webcamctl list                         connected OBSBOT cameras
+  webcamctl info                         descriptor layout: units, vendor XU, supported controls
+  webcamctl get [control ...]            read controls (all supported if none given)
+  webcamctl set <control> <value>        write a standard control
+  webcamctl xu get <selector>            hex dump of a vendor XU selector (read-only)
+  webcamctl xu watch [selector]          poll a vendor selector (default 6), print byte changes
 
 OPTIONS
   -c, --camera <n|name|serial>           choose camera (default: first)
@@ -25,8 +25,8 @@ CONTROLS
 \(StandardControl.allCases.map { "  \($0.rawValue.padding(toLength: 24, withPad: " ", startingAt: 0)) \($0.summary)" }.joined(separator: "\n"))
 
 EXAMPLES
-  obsbotctl set wb-auto 0 && obsbotctl set wb-temperature 5000
-  obsbotctl -c "meet 2" get zoom brightness
+  webcamctl set wb-auto 0 && webcamctl set wb-temperature 5000
+  webcamctl -c "meet 2" get zoom brightness
 """
 
 func fail(_ msg: String) -> Never {
@@ -109,7 +109,7 @@ do {
         }
 
     case "set":
-        guard rest.count == 2 else { fail("usage: obsbotctl set <control> <value>") }
+        guard rest.count == 2 else { fail("usage: webcamctl set <control> <value>") }
         let c = control(rest[0])
         guard let value = Int(rest[1]) else { fail("value must be an integer") }
         let cam = try Obsbot.camera(matching: cameraQuery)
@@ -136,14 +136,14 @@ do {
         case "on": on = true
         case "off": on = false
         case "toggle": on = try !cam.aiStatus().tracking
-        default: fail("usage: obsbotctl track on|off|toggle")
+        default: fail("usage: webcamctl track on|off|toggle")
         }
         try cam.setTracking(on)
         print("tracking \(on ? "on" : "off")")
 
     case "frame":
         guard let f = rest.first.flatMap(Framing.init(rawValue:)) else {
-            fail("usage: obsbotctl frame \(Framing.allCases.map(\.rawValue).joined(separator: "|"))")
+            fail("usage: webcamctl frame \(Framing.allCases.map(\.rawValue).joined(separator: "|"))")
         }
         let cam = try Obsbot.camera(matching: cameraQuery)
         try cam.setFraming(f)
@@ -157,7 +157,7 @@ do {
         case "on": on = true
         case "off": on = false
         case "toggle": on = try !cam.aiStatus().hdr
-        default: fail("usage: obsbotctl hdr on|off|toggle")
+        default: fail("usage: webcamctl hdr on|off|toggle")
         }
         try cam.setHDR(on)
         print("hdr \(on ? "on" : "off")")
@@ -167,7 +167,7 @@ do {
         if rest.count == 2, let p = Double(rest[0]), let t = Double(rest[1]) {
             try cam.setPanTilt(PanTilt(pan: p, tilt: t))
         } else if !rest.isEmpty {
-            fail("usage: obsbotctl pantilt [<pan°> <tilt°>]")
+            fail("usage: webcamctl pantilt [<pan°> <tilt°>]")
         }
         let pt = try cam.readPanTilt()
         let r = try cam.panTiltRange()
@@ -178,7 +178,7 @@ do {
         let sub = rest.first ?? "get"
         switch sub {
         case "get":
-            guard rest.count >= 2, let sel = UInt8(rest[1]) else { fail("usage: obsbotctl xu get <selector>") }
+            guard rest.count >= 2, let sel = UInt8(rest[1]) else { fail("usage: webcamctl xu get <selector>") }
             let b = try cam.readVendor(selector: sel)
             print("selector \(sel), \(b.count) bytes:\n\(hex(b))")
         case "watch":
@@ -201,7 +201,7 @@ do {
         case "set":
             // Raw vendor write, zero-padded to the device-reported length. For
             // protocol research only: send known command shapes, never fuzz.
-            guard rest.count >= 3, let sel = UInt8(rest[1]) else { fail("usage: obsbotctl xu set <selector> <hex bytes...>") }
+            guard rest.count >= 3, let sel = UInt8(rest[1]) else { fail("usage: webcamctl xu set <selector> <hex bytes...>") }
             let bytes = rest.dropFirst(2).joined().replacingOccurrences(of: " ", with: "")
             guard bytes.count % 2 == 0, !bytes.isEmpty else { fail("hex bytes must be whole bytes, e.g. 01 01 01") }
             var payload: [UInt8] = []
@@ -214,7 +214,7 @@ do {
             try cam.writeVendor(selector: sel, payload: payload)
             print("wrote \(payload.count) bytes to selector \(sel)")
         default:
-            fail("usage: obsbotctl xu get <selector> | xu watch [selector] | xu set <selector> <hex...>")
+            fail("usage: webcamctl xu get <selector> | xu watch [selector] | xu set <selector> <hex...>")
         }
 
     default:

@@ -44,7 +44,7 @@ XU selector snapshot (GET_CUR, idle, tracking state unknown at the time):
 
 ### Selector 6 status block: byte map (Meet 2)
 
-Method: toggle one setting in OBSBOT Center, snapshot `obsbotctl xu get 6`, diff.
+Method: toggle one setting in OBSBOT Center, snapshot `webcamctl xu get 6`, diff.
 
 | Byte | Meaning | Values | Confidence |
 |---|---|---|---|
@@ -114,7 +114,7 @@ in-flight position. **Pan reads back with inverted sign** (set +10° → reads
 
 ## Method for the vendor features
 
-1. Read-only diffing: run `obsbotctl xu watch 6` while toggling each feature in
+1. Read-only diffing: run `webcamctl xu watch 6` while toggling each feature in
    OBSBOT Center, and record which bytes change. That tells us how to read state.
 2. Port the Tiny 2 packet framing to selector 2, send only known-shaped commands,
    and confirm the effect through selector 6. **No fuzzing**: random XU writes risk
