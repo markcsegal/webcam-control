@@ -158,14 +158,9 @@ struct MenuView: View {
                     .clipShape(Capsule())
                     .opacity(model.wbAuto ? 0.4 : 1)
                 HStack {
-                    Text("cooler look").font(.caption2).foregroundStyle(.secondary)
+                    Text("cooler").font(.caption2).foregroundStyle(.secondary)
                     Spacer()
-                    Text("warmer look").font(.caption2).foregroundStyle(.secondary)
-                }
-                HStack(spacing: 6) {
-                    preset("Lamp", 3200, "Indoor / evening light (≈3200 K)")
-                    preset("Daylight", 5000, "Window or daylight bulbs (≈5000 K)")
-                    preset("Shade", 6500, "Overcast or bluish light (≈6500 K)")
+                    Text("warmer").font(.caption2).foregroundStyle(.secondary)
                 }
             }
 
@@ -176,12 +171,6 @@ struct MenuView: View {
                 }
             }
         }
-    }
-
-    private func preset(_ name: String, _ k: Double, _ help: String) -> some View {
-        Button(name) { model.setKelvinPreset(k) }
-            .controlSize(.small)
-            .help(help)
     }
 
     private var footer: some View {

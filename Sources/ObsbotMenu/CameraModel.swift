@@ -178,11 +178,6 @@ final class CameraModel: ObservableObject {
         }
     }
 
-    func setKelvinPreset(_ k: Double) {
-        wbKelvin = k
-        applyKelvin()
-    }
-
     func applyBrightness() {
         perform("Brightness") { try $0.write(.brightness, Int(brightness.rounded())) }
     }
