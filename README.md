@@ -58,13 +58,26 @@ scripts/build-plugin.sh          # Stream Deck plugin (restarts the Stream Deck 
 swift build -c release           # CLI at .build/release/webcamctl
 ```
 
-### Stream Deck layout idea (6-key Mini)
+### Stream Deck
 
-![Stream Deck keys: AI Framing, Manual, HDR, white balance, brightness; manual folder with aim arrows and zoom](docs/images/streamdeck.png)
+A real setup on a 6-key Stream Deck Mini, with a main page and two folders:
 
-Put **AI Framing** on the main page (each press cycles close-up → upper body →
-group) and make **Manual** a Stream Deck folder holding the arrows and
-**Zoom (tap in, hold out)**. HDR, white balance and brightness keys are optional.
+| Main page | Manual folder | Image folder |
+|---|---|---|
+| <img src="docs/images/deck-main.png" width="260" alt="Main page: Back, AI Framing showing Upper body, Manual folder, HDR On"> | <img src="docs/images/deck-manual.png" width="260" alt="Manual folder: Back, aim up/down/left/right, zoom tap-in hold-out"> | <img src="docs/images/deck-image.png" width="260" alt="Image folder: brightness up/down, auto white balance, warmer, cooler"> |
+
+- **AI Framing**: each press cycles close-up → upper body → group, and the key
+  shows the current mode. From manual, it resumes AI.
+- **Manual**: a Stream Deck folder holding the aim arrows and **Zoom (tap in,
+  hold out)**. The first press switches the camera to manual and holds the shot.
+  Held keys accelerate.
+- Keys show live state: HDR on/off, white balance Auto or Kelvin, brightness value.
+
+<details><summary>All actions</summary>
+
+<img src="docs/images/deck-actions.png" width="280" alt="Webcam Control actions in the Stream Deck app">
+
+</details>
 
 ## CLI
 
