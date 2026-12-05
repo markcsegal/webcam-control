@@ -41,8 +41,15 @@ codesign --verify --strict --deep "$APP"
 ditto -c -k --keepParent "$APP" "$DIST/app-notarize.zip"
 notarize "$DIST/app-notarize.zip"
 xcrun stapler staple "$APP"
-ditto -c -k --keepParent "$APP" "$DIST/Webcam-Control-${VERSION}.zip"
 rm "$DIST/app-notarize.zip"
+
+# --- Disk image: open it and drag Webcam Control to Applications ---
+DMG="$DIST/Webcam-Control-${VERSION}.dmg"
+scripts/make-dmg.sh "$APP" "$DMG" 2>&1 | grep -v deprecated || true
+[[ -f "$DMG" ]] || { echo "Disk image build failed." >&2; exit 1; }
+codesign --force --timestamp --sign "$IDENTITY" "$DMG"
+notarize "$DMG"
+xcrun stapler staple "$DMG"
 
 # --- CLI (standalone) ---
 mkdir -p "$DIST/cli"
@@ -69,7 +76,8 @@ rm "$DIST/plugin-notarize.zip"
 
 # --- Checks ---
 spctl --assess --type execute --verbose=2 "$APP"
-(cd "$DIST" && shasum -a 256 *.zip *.streamDeckPlugin > SHA256SUMS.txt)
+spctl --assess --type open --context context:primary-signature --verbose=2 "$DMG"
+(cd "$DIST" && shasum -a 256 *.dmg *.zip *.streamDeckPlugin > SHA256SUMS.txt)
 echo
 echo "Release ${VERSION} ready in ${DIST}:"
 ls -1 "$DIST"

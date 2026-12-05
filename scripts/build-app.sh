@@ -16,6 +16,8 @@ mkdir -p "$OUT/Contents/MacOS" "$OUT/Contents/Resources"
 cp .build/release/WebcamControl "$OUT/Contents/MacOS/WebcamControl"
 # Bundle the CLI too so the Stream Deck plugin can find a stable path later.
 cp .build/release/webcamctl "$OUT/Contents/Resources/webcamctl"
+# App icon, drawn in code by scripts/make-icon.swift (regenerate with: swift scripts/make-icon.swift).
+cp assets/AppIcon.icns "$OUT/Contents/Resources/AppIcon.icns"
 
 VERSION=$(git describe --tags --always 2>/dev/null || echo dev)
 SHORT_VERSION=$(git describe --tags --abbrev=0 2>/dev/null | sed 's/^v//' || true)
@@ -29,6 +31,7 @@ cat > "$OUT/Contents/Info.plist" <<PLIST
   <key>CFBundleDisplayName</key><string>${APP_NAME}</string>
   <key>CFBundleIdentifier</key><string>${BUNDLE_ID}</string>
   <key>CFBundleExecutable</key><string>WebcamControl</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>${SHORT_VERSION}</string>
   <key>CFBundleVersion</key><string>${VERSION}</string>

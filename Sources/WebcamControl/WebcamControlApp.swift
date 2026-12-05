@@ -220,11 +220,13 @@ struct MenuView: View {
 
 /// AppKit windows resize from their bottom-left origin, so when the panel's
 /// content shrinks or grows the top edge drifts away from the menu bar. This
-/// re-pins the window's top edge to just under the menu bar after every resize.
+/// re-pins the window's top edge to the bottom of the menu bar after every
+/// resize or move. It always uses the screen's live menu bar edge and never a
+/// remembered position: a remembered top can go stale (e.g. after the camera
+/// picker appears) and would keep the panel stuck a row too low.
 struct TopAnchor: NSViewRepresentable {
     final class Coordinator {
         var observers: [NSObjectProtocol] = []
-        var anchorTop: CGFloat?
         deinit { observers.forEach(NotificationCenter.default.removeObserver) }
     }
 
@@ -237,26 +239,27 @@ struct TopAnchor: NSViewRepresentable {
     }
 
     func updateNSView(_ v: NSView, context: Context) {
-        DispatchQueue.main.async { pin(v.window, context.coordinator) }
+        DispatchQueue.main.async { Self.pin(v.window) }
     }
 
     private func attach(_ v: NSView, _ c: Coordinator) {
         guard let w = v.window, c.observers.isEmpty else { return }
-        c.anchorTop = w.frame.maxY
-        for name in [NSWindow.didResizeNotification, NSWindow.didBecomeKeyNotification] {
+        let names = [NSWindow.didResizeNotification, NSWindow.didMoveNotification,
+                     NSWindow.didBecomeKeyNotification, NSWindow.didChangeScreenNotification]
+        for name in names {
             c.observers.append(NotificationCenter.default.addObserver(forName: name, object: w, queue: .main) { _ in
-                if name == NSWindow.didBecomeKeyNotification { c.anchorTop = w.screen.map(menuBarBottom) ?? w.frame.maxY }
-                pin(w, c)
+                Self.pin(w)
             })
         }
-        pin(w, c)
+        Self.pin(w)
     }
 
-    private func menuBarBottom(_ screen: NSScreen) -> CGFloat { screen.visibleFrame.maxY }
+    /// Bottom edge of the menu bar on the window's screen.
+    private static func menuBarBottom(_ screen: NSScreen) -> CGFloat { screen.visibleFrame.maxY }
 
-    private func pin(_ w: NSWindow?, _ c: Coordinator) {
+    private static func pin(_ w: NSWindow?) {
         guard let w, let screen = w.screen else { return }
-        let top = min(c.anchorTop ?? menuBarBottom(screen), menuBarBottom(screen))
+        let top = menuBarBottom(screen)
         guard abs(w.frame.maxY - top) > 0.5 else { return }
         w.setFrameOrigin(NSPoint(x: w.frame.minX, y: top - w.frame.height))
     }

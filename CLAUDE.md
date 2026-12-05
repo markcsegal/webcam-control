@@ -30,7 +30,9 @@ What the owner cares about, in priority order:
 | `streamdeck/manifest.json` | Plugin manifest |
 | `scripts/build-app.sh` | Build `.app`, install to `~/Applications` (`--open` to launch) |
 | `scripts/build-plugin.sh` | Build plugin, install into Stream Deck (restarts the Stream Deck app); `--package` for a `.streamDeckPlugin` |
-| `scripts/release.sh` | Build + Developer ID sign + notarize + staple; outputs to `build/release/` |
+| `scripts/release.sh` | Build + Developer ID sign + notarize + staple; outputs to `build/release/` (app as a `.dmg`) |
+| `scripts/make-dmg.sh` | Drag-to-Applications disk image (Finder layout via AppleScript; Finder may ask for automation permission once) |
+| `scripts/make-icon.swift`, `scripts/make-dmg-background.swift` | Draw the app icon and DMG background in code; outputs committed in `assets/` |
 | `docs/PROTOCOL.md` | **Hardware findings log.** Read this before touching any vendor command |
 
 IDs: app `io.github.markcsegal.webcam-control`, plugin

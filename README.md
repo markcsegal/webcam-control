@@ -1,3 +1,5 @@
+<img src="assets/AppIcon.png" width="96" alt="Webcam Control icon">
+
 # Webcam Control
 
 **An open-source OBSBOT Center alternative for Mac.** Control your OBSBOT Meet 2 or
@@ -15,6 +17,20 @@ no account, no vendor app running in the background, nothing sent over the netwo
 
 > **Not affiliated with, endorsed by, or supported by OBSBOT or Remo Tech.**
 > "OBSBOT" is their trademark, used here only to say which cameras this works with.
+
+## Download
+
+Get the latest version from the **[Releases page](https://github.com/markcsegal/webcam-control/releases/latest)**.
+Everything is signed and notarized by Apple, so it opens without security warnings.
+
+- **Menu bar app**: download `Webcam-Control-x.y.z.dmg`, open it, and drag
+  **Webcam Control** into **Applications**. Then open it from Applications; it
+  appears as a camera icon in the menu bar.
+- **Stream Deck plugin**: download the `.streamDeckPlugin` file and double-click it.
+  The Stream Deck app installs it.
+- **Command-line tool** (optional): `webcamctl-x.y.z-macos.zip`.
+
+Requires macOS 14 or later.
 
 ## Supported cameras
 
