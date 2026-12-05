@@ -30,12 +30,15 @@ final class CameraModel: ObservableObject {
     /// UI state: slider hidden while brightness sits at its default.
     @Published var brightnessAuto = true
 
-    /// Requested pan/tilt in degrees. The camera's readback lags (it moves smoothly)
-    /// and reports pan with inverted sign, so we keep our own target.
-    @Published private(set) var aim = PanTilt(pan: 0, tilt: 0)
-    private(set) var aimStep: Double = 1
+    /// Manual zoom/aim logic shared with the Stream Deck plugin.
+    private var manual: ManualControl?
+    private var device: UVCDevice? {
+        didSet { if device !== oldValue { manual = device.map(ManualControl.init) } }
+    }
 
-    private var device: UVCDevice?
+    @Published var panFollowsMirroredPreview = SharedSettings.panFollowsMirroredPreview {
+        didSet { SharedSettings.panFollowsMirroredPreview = panFollowsMirroredPreview }
+    }
     private var timer: Timer?
     private var lastWrite = Date.distantPast
 
@@ -160,26 +163,18 @@ final class CameraModel: ObservableObject {
 
     /// Stop tracking and hold the current shot, ready for manual zoom/aim.
     func holdFraming() {
-        perform("Hold") { d in
-            try d.setTracking(false)
-            if let pt = try? d.readPanTilt() { aim = PanTilt(pan: -pt.pan, tilt: pt.tilt) }
-            if let r = try? d.panTiltRange() { aimStep = r.step }
-        }
+        perform("Hold") { _ in try manual?.enterManual() }
         status = try? device?.aiStatus()
     }
 
     func nudge(pan dp: Double, tilt dt: Double) {
-        if tracking { holdFraming() }
-        let next = PanTilt(pan: aim.pan + dp * aimStep * 2, tilt: aim.tilt + dt * aimStep * 2)
-        perform("Aim") { try $0.setPanTilt(next) }
-        aim = next
+        perform("Aim") { _ in try manual?.nudge(pan: dp, tilt: dt) }
+        if tracking { status = try? device?.aiStatus() }
     }
 
     func recenter() {
-        if tracking { holdFraming() }
-        let center = PanTilt(pan: 0, tilt: 0)
-        perform("Aim") { try $0.setPanTilt(center) }
-        aim = center
+        perform("Aim") { _ in try manual?.recenter() }
+        if tracking { status = try? device?.aiStatus() }
     }
 
     func applyZoom() {

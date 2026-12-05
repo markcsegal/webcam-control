@@ -39,7 +39,8 @@ public final class ManualControl {
     public func nudge(pan dp: Double, tilt dt: Double, speed: Double = 1) throws {
         try enterManual()
         syncIfIdle()
-        aim = PanTilt(pan: aim.pan + dp * aimStep * speed, tilt: aim.tilt + dt * aimStep * speed)
+        let panSign: Double = SharedSettings.panFollowsMirroredPreview ? -1 : 1
+        aim = PanTilt(pan: aim.pan + dp * panSign * aimStep * speed, tilt: aim.tilt + dt * aimStep * speed)
         try device.setPanTilt(aim)
         lastMove = Date()
     }

@@ -204,6 +204,15 @@ struct MenuView: View {
         HStack {
             LaunchAtLoginToggle()
             Spacer()
+            Menu {
+                Toggle("Arrows follow mirrored preview", isOn: $model.panFollowsMirroredPreview)
+            } label: {
+                Image(systemName: "gearshape")
+            }
+            .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .help("Settings")
             Button("Quit") { NSApplication.shared.terminate(nil) }
         }
     }
