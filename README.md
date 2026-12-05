@@ -7,7 +7,8 @@ no account, no vendor app running in the background, nothing sent over the netwo
 <img src="docs/images/menu.png" width="300" alt="Webcam Control menu bar panel: camera picker, AI tracking or Manual, framing modes, HDR, auto white balance, auto brightness">
 
 - **Menu bar app**: AI tracking or manual mode, framing (close-up / upper body /
-  group), manual aim and zoom, HDR, white balance, brightness. Opens at login if you want.
+  group), manual aim and zoom, HDR, white balance, brightness. It lives only in the
+  menu bar: no Dock icon, no main window to keep open. Opens at login if you want.
 - **Stream Deck plugin**: AI framing cycle, manual aim (hold to accelerate), zoom,
   HDR, white balance and brightness keys, each showing live camera state.
 - **`webcamctl`**: a command-line tool for scripting and automation.
@@ -30,7 +31,8 @@ run `webcamctl info` and `webcamctl xu get 6` and open an issue with the output.
 ## Why
 
 OBSBOT Center wants an account, runs in the background and talks to the internet,
-just to switch your webcam's framing mode. This project replaces it, and OBSBOT's
+just to switch your webcam's framing mode. It also can't sit quietly in the menu
+bar: its main app has to stay open in the Dock. This project replaces it, and OBSBOT's
 Stream Deck plugin, with small native tools that talk to the camera over USB and
 nothing else.
 
