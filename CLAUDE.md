@@ -122,7 +122,7 @@ Done:
 - Multi-camera support: AI gated per model, duplicate names get serial suffixes,
   selection remembered by serial
 - MIT license, public README, real IDs
-- Developer ID signing and notarization pipeline; v0.1.0 artifacts notarized
+- Developer ID signing and notarization pipeline; **v0.1.1** artifacts notarized and accepted (in `build/release/`, not committed)
 
 Decided:
 - Keep the git history as is (the owner is fine with their email being public).
