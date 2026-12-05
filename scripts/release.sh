@@ -25,8 +25,9 @@ sign() { codesign --force --timestamp --options runtime --sign "$IDENTITY" "$@";
 
 notarize() { # $1 = zip to submit
   echo "Notarizing $(basename "$1") (this can take a few minutes)…"
-  xcrun notarytool submit "$1" --keychain-profile "$PROFILE" --wait | tee "$1.notary.log"
-  grep -q "status: Accepted" "$1.notary.log" || { echo "Notarization failed. See: xcrun notarytool log <id> --keychain-profile $PROFILE" >&2; exit 1; }
+  local log="build/notary-logs/$(basename "$1").log"; mkdir -p build/notary-logs
+  xcrun notarytool submit "$1" --keychain-profile "$PROFILE" --wait | tee "$log"
+  grep -q "status: Accepted" "$log" || { echo "Notarization failed. See: xcrun notarytool log <id> --keychain-profile $PROFILE" >&2; exit 1; }
 }
 
 rm -rf "$DIST"; mkdir -p "$DIST"
