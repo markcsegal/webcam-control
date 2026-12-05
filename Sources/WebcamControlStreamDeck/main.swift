@@ -27,12 +27,36 @@ if let i = argv.firstIndex(of: "--render-icons"), i + 1 < argv.count {
         ("ai-framing", .upperBody), ("manual", .manual), ("aim-up", .up), ("aim-down", .down),
         ("aim-left", .left), ("aim-right", .right), ("zoom-in", .zoomIn), ("zoom-out", .zoomOut),
         ("zoom-tap-hold", .zoomTapHold), ("center", .center),
+        ("hdr", .hdr), ("wb-auto", .awb), ("wb-warmer", .warmer), ("wb-cooler", .cooler),
+        ("brightness-up", .brightUp), ("brightness-down", .brightDown), ("brightness-reset", .brightReset),
     ]
     for (name, glyph) in actions {
         write("action-\(name)", glyph, 20, bg: nil)     // action list
         write("key-\(name)", glyph, 72, bg: Icons.keyBackground) // default key image
     }
     print("icons written to \(dir.path)")
+    exit(0)
+}
+
+// Dev aid: render live-state key images to check label fit.
+if let i = argv.firstIndex(of: "--preview"), i + 1 < argv.count {
+    let dir = URL(fileURLWithPath: argv[i + 1])
+    try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    let samples: [(String, Glyph, CGColor, CGColor, String)] = [
+        ("1", .closeUp, Icons.aiBackground, Icons.white, "Close-up"),
+        ("2", .upperBody, Icons.aiBackground, Icons.white, "Upper body"),
+        ("3", .group, Icons.aiBackground, Icons.white, "Group"),
+        ("4", .aiOff, Icons.keyBackground, Icons.dim, "AI off"),
+        ("5", .manual, Icons.manualBackground, Icons.white, "Manual"),
+        ("6", .hdr, Icons.onBackground, Icons.white, "On"),
+        ("7", .awb, Icons.keyBackground, Icons.white, "4700K"),
+        ("8", .warmer, Icons.keyBackground, Icons.white, "4900K"),
+        ("9", .cooler, Icons.keyBackground, Icons.white, "Auto"),
+        ("10", .brightReset, Icons.keyBackground, Icons.white, "Reset 50"),
+    ]
+    for (n, g, bg, fg, l) in samples {
+        try! Icons.png(g, size: 144, background: bg, foreground: fg, label: l).write(to: dir.appendingPathComponent("p\(n).png"))
+    }
     exit(0)
 }
 
@@ -53,7 +77,18 @@ final class Plugin {
     private var contexts: [String: String] = [:] // context -> action short name
     private var device: UVCDevice?
     private var manual: ManualControl?
-    private var lastStatus: AIStatus?
+    struct DeckState: Equatable {
+        var ai: AIStatus?
+        var wbAuto: Bool?
+        var kelvin: Int?
+        var brightness: Int?
+    }
+    private var lastState: DeckState?
+    private var repeatStarted: [String: Date] = [:]
+    private static let statefulActions: Set<String> = [
+        "ai-framing", "manual", "hdr", "wb-auto", "wb-warmer", "wb-cooler",
+        "brightness-up", "brightness-down", "brightness-reset",
+    ]
     private var repeaters: [String: Timer] = [:]
     private var holdTimers: [String: Timer] = [:]
     private var heldLong: Set<String> = []
@@ -134,7 +169,7 @@ final class Plugin {
         switch event {
         case "willAppear":
             contexts[ctx] = action
-            lastStatus = nil // force a redraw
+            lastState = nil // force a redraw
             poll()
         case "willDisappear":
             contexts[ctx] = nil
@@ -164,19 +199,34 @@ final class Plugin {
             refreshSoon()
         case "center":
             run(ctx) { _, m in try m.recenter() }
-        case "aim-up": repeating(ctx) { try $0.nudge(pan: 0, tilt: 1) }
-        case "aim-down": repeating(ctx) { try $0.nudge(pan: 0, tilt: -1) }
-        case "aim-left": repeating(ctx) { try $0.nudge(pan: -1, tilt: 0) }
-        case "aim-right": repeating(ctx) { try $0.nudge(pan: 1, tilt: 0) }
-        case "zoom-in": repeating(ctx) { try $0.zoom(by: 1) }
-        case "zoom-out": repeating(ctx) { try $0.zoom(by: -1) }
+        case "aim-up": repeating(ctx) { m, v in try m.nudge(pan: 0, tilt: 1, speed: v) }
+        case "aim-down": repeating(ctx) { m, v in try m.nudge(pan: 0, tilt: -1, speed: v) }
+        case "aim-left": repeating(ctx) { m, v in try m.nudge(pan: -1, tilt: 0, speed: v) }
+        case "aim-right": repeating(ctx) { m, v in try m.nudge(pan: 1, tilt: 0, speed: v) }
+        case "zoom-in": repeating(ctx) { m, v in try m.zoom(by: Int(v.rounded())) }
+        case "zoom-out": repeating(ctx) { m, v in try m.zoom(by: -Int(v.rounded())) }
+        case "hdr":
+            run(ctx) { d, _ in try d.setHDR(!(try d.aiStatus().hdr)) }
+            refreshSoon()
+        case "wb-auto":
+            run(ctx) { d, _ in try d.write(.whiteBalanceAuto, try d.read(.whiteBalanceAuto).current == 0 ? 1 : 0) }
+            refreshSoon()
+        case "wb-warmer": repeating(ctx) { [weak self] _, _ in try self?.stepKelvin(+200) }
+        case "wb-cooler": repeating(ctx) { [weak self] _, _ in try self?.stepKelvin(-200) }
+        case "brightness-up": repeating(ctx) { [weak self] _, _ in try self?.stepBrightness(+5) }
+        case "brightness-down": repeating(ctx) { [weak self] _, _ in try self?.stepBrightness(-5) }
+        case "brightness-reset":
+            run(ctx) { d, _ in
+                if let def = try d.read(.brightness).defaultValue { try d.write(.brightness, def) }
+            }
+            refreshSoon()
         case "zoom-tap-hold":
             // Tap = zoom in one step; hold = keep zooming out.
             heldLong.remove(ctx)
             holdTimers[ctx] = Timer.scheduledTimer(withTimeInterval: 0.4, repeats: false) { [weak self] _ in
                 guard let self else { return }
                 self.heldLong.insert(ctx)
-                self.repeating(ctx, delay: 0) { try $0.zoom(by: -1) }
+                self.repeating(ctx, delay: 0) { m, v in try m.zoom(by: -Int(v.rounded())) }
             }
         default: break
         }
@@ -188,7 +238,9 @@ final class Plugin {
             if !heldLong.contains(ctx) { run(ctx) { _, m in try m.zoom(by: 1) } }
         }
         stopRepeat(ctx)
-        if action.hasPrefix("aim-") || action.hasPrefix("zoom") { refreshSoon() }
+        if action.hasPrefix("aim-") || action.hasPrefix("zoom") || action.hasPrefix("wb-") || action.hasPrefix("brightness") {
+            refreshSoon()
+        }
     }
 
     private func run(_ ctx: String, _ body: (UVCDevice, ManualControl) throws -> Void) {
@@ -196,21 +248,42 @@ final class Plugin {
         do { try body(d, m) } catch { alert(ctx) }
     }
 
-    /// Fire once now, then repeat while the key is held.
-    private func repeating(_ ctx: String, delay: TimeInterval = 0.35, _ step: @escaping (ManualControl) throws -> Void) {
+    /// Fire once now, then repeat while held. The closure gets a speed factor
+    /// that ramps from 1 to 3 over the first second of holding.
+    private func repeating(_ ctx: String, delay: TimeInterval = 0.25,
+                           _ step: @escaping (ManualControl, Double) throws -> Void) {
         stopRepeat(ctx)
-        run(ctx) { _, m in try step(m) }
+        run(ctx) { _, m in try step(m, 1) }
         let start = Timer(timeInterval: delay, repeats: false) { [weak self] _ in
             guard let self else { return }
-            self.repeaters[ctx] = Timer.scheduledTimer(withTimeInterval: 0.12, repeats: true) { [weak self] _ in
-                self?.run(ctx) { _, m in try step(m) }
+            self.repeatStarted[ctx] = Date()
+            self.repeaters[ctx] = Timer.scheduledTimer(withTimeInterval: 0.08, repeats: true) { [weak self] _ in
+                guard let self else { return }
+                let held = Date().timeIntervalSince(self.repeatStarted[ctx] ?? Date())
+                let speed = min(1 + held * 2, 3)
+                self.run(ctx) { _, m in try step(m, speed) }
             }
         }
         RunLoop.main.add(start, forMode: .common)
         repeaters[ctx] = start
     }
 
+    private func stepKelvin(_ delta: Int) throws {
+        guard let d = camera() else { return }
+        let k = try d.read(.whiteBalance)
+        if try d.read(.whiteBalanceAuto).current != 0 { try d.write(.whiteBalanceAuto, 0) }
+        let lo = k.min ?? 2000, hi = k.max ?? 10000
+        try d.write(.whiteBalance, min(max(k.current + delta, lo), hi))
+    }
+
+    private func stepBrightness(_ delta: Int) throws {
+        guard let d = camera() else { return }
+        let b = try d.read(.brightness)
+        try d.write(.brightness, min(max(b.current + delta, b.min ?? 0), b.max ?? 100))
+    }
+
     private func stopRepeat(_ ctx: String) {
+        repeatStarted[ctx] = nil
         repeaters.removeValue(forKey: ctx)?.invalidate()
         holdTimers.removeValue(forKey: ctx)?.invalidate()
     }
@@ -220,43 +293,70 @@ final class Plugin {
     // MARK: key images
 
     private func refreshSoon() {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in self?.lastStatus = nil; self?.poll() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in self?.lastState = nil; self?.poll() }
+    }
+
+    private func readState(for actions: Set<String>) -> DeckState {
+        var st = DeckState()
+        guard let d = camera() else { return st }
+        if actions.contains(where: { $0 == "ai-framing" || $0 == "manual" || $0 == "hdr" }), d.supportsAI {
+            st.ai = try? d.aiStatus()
+        }
+        if actions.contains(where: { $0.hasPrefix("wb-") }) {
+            st.wbAuto = (try? d.read(.whiteBalanceAuto)).map { $0.current != 0 }
+            st.kelvin = (try? d.read(.whiteBalance))?.current
+        }
+        if actions.contains(where: { $0.hasPrefix("brightness") }) {
+            st.brightness = (try? d.read(.brightness))?.current
+        }
+        return st
     }
 
     private func poll() {
-        let stateful = contexts.filter { $0.value == "ai-framing" || $0.value == "manual" }
+        let stateful = contexts.filter { Self.statefulActions.contains($0.value) }
         guard !stateful.isEmpty else { return }
-        let s = status()
-        guard s != lastStatus || lastStatus == nil else { return }
-        lastStatus = s
-        for (ctx, action) in stateful { render(ctx, action, s) }
+        let st = readState(for: Set(stateful.values))
+        guard st != lastState else { return }
+        lastState = st
+        for (ctx, action) in stateful { render(ctx, action, st) }
     }
 
-    private func render(_ ctx: String, _ action: String, _ s: AIStatus?) {
+    private func render(_ ctx: String, _ action: String, _ st: DeckState) {
+        let bg = Icons.keyBackground
         let png: Data
-        var title = ""
         switch action {
         case "ai-framing":
-            guard let s else {
-                png = Icons.png(.aiOff, size: 144, background: Icons.keyBackground, foreground: Icons.dim)
-                title = "No AI"
-                break
-            }
-            switch (s.tracking, s.framing) {
-            case (true, .closeUp): png = Icons.png(.closeUp, size: 144, background: Icons.aiBackground); title = "Close-up"
-            case (true, .upperBody): png = Icons.png(.upperBody, size: 144, background: Icons.aiBackground); title = "Upper body"
-            case (true, .group): png = Icons.png(.group, size: 144, background: Icons.aiBackground); title = "Group"
-            default: png = Icons.png(.aiOff, size: 144, background: Icons.keyBackground, foreground: Icons.dim); title = "AI off"
+            if let s = st.ai, s.tracking {
+                let (g, l): (Glyph, String) = s.framing == .closeUp ? (.closeUp, "Close-up")
+                    : s.framing == .group ? (.group, "Group") : (.upperBody, "Upper body")
+                png = Icons.png(g, size: 144, background: Icons.aiBackground, label: l)
+            } else {
+                png = Icons.png(.aiOff, size: 144, background: bg, foreground: Icons.dim,
+                                label: st.ai == nil ? "No AI" : "AI off")
             }
         case "manual":
-            let isManual = !(s?.tracking ?? false)
-            png = Icons.png(.manual, size: 144, background: isManual ? Icons.manualBackground : Icons.keyBackground)
-            title = "Manual"
+            let isManual = !(st.ai?.tracking ?? false)
+            png = Icons.png(.manual, size: 144, background: isManual ? Icons.manualBackground : bg, label: "Manual")
+        case "hdr":
+            let on = st.ai?.hdr ?? false
+            png = Icons.png(.hdr, size: 144, background: on ? Icons.onBackground : bg,
+                            label: st.ai == nil ? "N/A" : (on ? "On" : "Off"))
+        case "wb-auto":
+            let auto = st.wbAuto ?? true
+            png = Icons.png(.awb, size: 144, background: auto ? Icons.onBackground : bg,
+                            label: auto ? "Auto" : "\(st.kelvin ?? 0)K")
+        case "wb-warmer", "wb-cooler":
+            let label = (st.wbAuto ?? true) ? "Auto" : "\(st.kelvin ?? 0)K"
+            png = Icons.png(action == "wb-warmer" ? .warmer : .cooler, size: 144, background: bg, label: label)
+        case "brightness-up", "brightness-down", "brightness-reset":
+            let g: Glyph = action == "brightness-up" ? .brightUp : action == "brightness-down" ? .brightDown : .brightReset
+            let v = st.brightness.map(String.init) ?? "–"
+            png = Icons.png(g, size: 144, background: bg, label: action == "brightness-reset" ? "Reset \(v)" : v)
         default:
             return
         }
         send(["event": "setImage", "context": ctx, "payload": ["image": Icons.dataURL(png), "target": 0]])
-        send(["event": "setTitle", "context": ctx, "payload": ["title": title, "target": 0]])
+        send(["event": "setTitle", "context": ctx, "payload": ["title": "", "target": 0]])
     }
 }
 

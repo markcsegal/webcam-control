@@ -1,14 +1,16 @@
 import CoreGraphics
+import CoreText
 import Foundation
 import ImageIO
 import UniformTypeIdentifiers
 
 /// All plugin artwork is drawn in code (no third-party or SF Symbol assets),
 /// both for the static manifest PNGs and for live key images.
-enum Glyph: CaseIterable {
+enum Glyph {
     case closeUp, upperBody, group, aiOff, manual
     case up, down, left, right
     case zoomIn, zoomOut, zoomTapHold, center, camera
+    case hdr, awb, warmer, cooler, brightUp, brightDown, brightReset
 }
 
 enum Icons {
@@ -17,9 +19,15 @@ enum Icons {
     static let manualBackground = CGColor(red: 0.85, green: 0.45, blue: 0.10, alpha: 1)
     static let white = CGColor(red: 1, green: 1, blue: 1, alpha: 1)
     static let dim = CGColor(red: 1, green: 1, blue: 1, alpha: 0.45)
+    static let onBackground = CGColor(red: 0.12, green: 0.55, blue: 0.30, alpha: 1)
+    static let amber = CGColor(red: 1.0, green: 0.70, blue: 0.30, alpha: 1)
+    static let blue = CGColor(red: 0.45, green: 0.68, blue: 1.0, alpha: 1)
 
     /// Square PNG. `background` nil = transparent (action-list icons).
-    static func png(_ glyph: Glyph, size: Int, background: CGColor?, foreground: CGColor = white) -> Data {
+    /// With `label`, the glyph is drawn smaller in the top part and the label is
+    /// rendered below it, shrunk to fit (Stream Deck titles can't be sized).
+    static func png(_ glyph: Glyph, size: Int, background: CGColor?, foreground: CGColor = white,
+                    label: String? = nil) -> Data {
         let cs = CGColorSpace(name: CGColorSpace.sRGB)!
         let ctx = CGContext(data: nil, width: size, height: size, bitsPerComponent: 8, bytesPerRow: 0,
                             space: cs, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
@@ -28,18 +36,50 @@ enum Icons {
             ctx.setFillColor(bg)
             ctx.fill(CGRect(x: 0, y: 0, width: s, height: s))
         }
-        ctx.scaleBy(x: s, y: s) // draw in unit space, y up
+        if let label {
+            drawText(ctx, label, in: CGRect(x: s * 0.06, y: s * 0.06, width: s * 0.88, height: s * 0.22),
+                     maxSize: s * 0.19, color: foreground)
+        }
+        ctx.saveGState()
+        if label != nil {
+            ctx.translateBy(x: s * 0.17, y: s * 0.27)
+            ctx.scaleBy(x: s * 0.66, y: s * 0.66)
+        } else {
+            ctx.scaleBy(x: s, y: s) // draw in unit space, y up
+        }
         ctx.setFillColor(foreground)
         ctx.setStrokeColor(foreground)
         ctx.setLineCap(.round)
         ctx.setLineJoin(.round)
-        draw(glyph, ctx)
+        draw(glyph, ctx, fg: foreground)
+        ctx.restoreGState()
 
         let data = NSMutableData()
         let dest = CGImageDestinationCreateWithData(data, UTType.png.identifier as CFString, 1, nil)!
         CGImageDestinationAddImage(dest, ctx.makeImage()!, nil)
         CGImageDestinationFinalize(dest)
         return data as Data
+    }
+
+    /// Centered single line, bold system font, shrunk until it fits the rect.
+    static func drawText(_ ctx: CGContext, _ text: String, in rect: CGRect, maxSize: CGFloat, color: CGColor) {
+        var size = maxSize
+        var line: CTLine
+        repeat {
+            let font = CTFontCreateUIFontForLanguage(.emphasizedSystem, size, nil)!
+            let attrs: [NSAttributedString.Key: Any] = [
+                NSAttributedString.Key(kCTFontAttributeName as String): font,
+                NSAttributedString.Key(kCTForegroundColorAttributeName as String): color,
+            ]
+            line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: attrs))
+            if CTLineGetBoundsWithOptions(line, []).width <= rect.width || size < 6 { break }
+            size -= 1
+        } while true
+        let b = CTLineGetBoundsWithOptions(line, [])
+        ctx.saveGState()
+        ctx.textPosition = CGPoint(x: rect.midX - b.width / 2 - b.minX, y: rect.midY - b.height / 2 - b.minY)
+        CTLineDraw(line, ctx)
+        ctx.restoreGState()
     }
 
     static func dataURL(_ png: Data) -> String { "data:image/png;base64," + png.base64EncodedString() }
@@ -89,7 +129,7 @@ enum Icons {
         }
     }
 
-    private static func draw(_ g: Glyph, _ c: CGContext) {
+    private static func draw(_ g: Glyph, _ c: CGContext, fg: CGColor) {
         switch g {
         case .closeUp:
             let r = frame(c); c.saveGState(); c.clip(to: r.insetBy(dx: 0.03, dy: 0.03))
@@ -125,6 +165,32 @@ enum Icons {
                 c.move(to: CGPoint(x: a.0, y: a.1)); c.addLine(to: CGPoint(x: b.0, y: b.1)); c.strokePath()
             }
             c.fillEllipse(in: CGRect(x: 0.46, y: 0.46, width: 0.08, height: 0.08))
+        case .hdr, .awb:
+            // Text glyph in unit space: draw at a large size then scale down.
+            c.saveGState(); c.scaleBy(x: 1.0 / 200, y: 1.0 / 200)
+            drawText(c, g == .hdr ? "HDR" : "AWB", in: CGRect(x: 10, y: 50, width: 180, height: 100),
+                     maxSize: 90, color: fg)
+            c.restoreGState()
+        case .warmer, .cooler:
+            c.setFillColor(g == .warmer ? amber : blue)
+            c.fillEllipse(in: CGRect(x: 0.22, y: 0.22, width: 0.56, height: 0.56))
+            c.setFillColor(fg)
+            triangle(c, center: CGPoint(x: 0.5, y: 0.5), size: 0.16, angle: g == .warmer ? .pi / 2 : -.pi / 2)
+        case .brightUp, .brightDown, .brightReset:
+            c.fillEllipse(in: CGRect(x: 0.33, y: 0.33, width: 0.34, height: 0.34))
+            c.setLineWidth(0.06)
+            for i in 0..<8 {
+                let a = CGFloat(i) * .pi / 4
+                c.move(to: CGPoint(x: 0.5 + 0.26 * cos(a), y: 0.5 + 0.26 * sin(a)))
+                c.addLine(to: CGPoint(x: 0.5 + 0.38 * cos(a), y: 0.5 + 0.38 * sin(a)))
+            }
+            c.strokePath()
+            if g != .brightReset {
+                c.setBlendMode(.clear); c.setLineWidth(0.06)
+                c.move(to: CGPoint(x: 0.42, y: 0.5)); c.addLine(to: CGPoint(x: 0.58, y: 0.5))
+                if g == .brightUp { c.move(to: CGPoint(x: 0.5, y: 0.42)); c.addLine(to: CGPoint(x: 0.5, y: 0.58)) }
+                c.strokePath(); c.setBlendMode(.normal)
+            }
         case .camera:
             c.addPath(CGPath(roundedRect: CGRect(x: 0.12, y: 0.30, width: 0.76, height: 0.42), cornerWidth: 0.12, cornerHeight: 0.12, transform: nil))
             c.fillPath()

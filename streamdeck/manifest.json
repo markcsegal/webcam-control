@@ -10,38 +10,270 @@
   "Icon": "icons/plugin",
   "Category": "Webcam Control",
   "CategoryIcon": "icons/category",
-  "OS": [{ "Platform": "mac", "MinimumVersion": "14" }],
-  "Software": { "MinimumVersion": "6.4" },
+  "OS": [
+    {
+      "Platform": "mac",
+      "MinimumVersion": "14"
+    }
+  ],
+  "Software": {
+    "MinimumVersion": "6.4"
+  },
   "Actions": [
-    { "Name": "AI Framing", "UUID": "local.webcam-control.streamdeck.ai-framing", "Icon": "icons/action-ai-framing",
+    {
+      "Name": "AI Framing",
+      "UUID": "local.webcam-control.streamdeck.ai-framing",
+      "Icon": "icons/action-ai-framing",
       "Tooltip": "Press to cycle Close-up → Upper body → Group. From manual, resumes AI.",
-      "States": [{ "Image": "icons/key-ai-framing", "ShowTitle": true }], "Controllers": ["Keypad"] },
-    { "Name": "Manual", "UUID": "local.webcam-control.streamdeck.manual", "Icon": "icons/action-manual",
+      "States": [
+        {
+          "Image": "icons/key-ai-framing",
+          "ShowTitle": false
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Name": "Manual",
+      "UUID": "local.webcam-control.streamdeck.manual",
+      "Icon": "icons/action-manual",
       "Tooltip": "Turn AI tracking off and hold the current shot.",
-      "States": [{ "Image": "icons/key-manual", "ShowTitle": true }], "Controllers": ["Keypad"] },
-    { "Name": "Aim Up", "UUID": "local.webcam-control.streamdeck.aim-up", "Icon": "icons/action-aim-up",
+      "States": [
+        {
+          "Image": "icons/key-manual",
+          "ShowTitle": false
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Name": "Aim Up",
+      "UUID": "local.webcam-control.streamdeck.aim-up",
+      "Icon": "icons/action-aim-up",
       "Tooltip": "Tilt up (hold to keep moving). Switches to manual.",
-      "States": [{ "Image": "icons/key-aim-up", "ShowTitle": false }], "Controllers": ["Keypad"] },
-    { "Name": "Aim Down", "UUID": "local.webcam-control.streamdeck.aim-down", "Icon": "icons/action-aim-down",
+      "States": [
+        {
+          "Image": "icons/key-aim-up",
+          "ShowTitle": false
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Name": "Aim Down",
+      "UUID": "local.webcam-control.streamdeck.aim-down",
+      "Icon": "icons/action-aim-down",
       "Tooltip": "Tilt down (hold to keep moving). Switches to manual.",
-      "States": [{ "Image": "icons/key-aim-down", "ShowTitle": false }], "Controllers": ["Keypad"] },
-    { "Name": "Aim Left", "UUID": "local.webcam-control.streamdeck.aim-left", "Icon": "icons/action-aim-left",
+      "States": [
+        {
+          "Image": "icons/key-aim-down",
+          "ShowTitle": false
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Name": "Aim Left",
+      "UUID": "local.webcam-control.streamdeck.aim-left",
+      "Icon": "icons/action-aim-left",
       "Tooltip": "Pan left (hold to keep moving). Switches to manual.",
-      "States": [{ "Image": "icons/key-aim-left", "ShowTitle": false }], "Controllers": ["Keypad"] },
-    { "Name": "Aim Right", "UUID": "local.webcam-control.streamdeck.aim-right", "Icon": "icons/action-aim-right",
+      "States": [
+        {
+          "Image": "icons/key-aim-left",
+          "ShowTitle": false
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Name": "Aim Right",
+      "UUID": "local.webcam-control.streamdeck.aim-right",
+      "Icon": "icons/action-aim-right",
       "Tooltip": "Pan right (hold to keep moving). Switches to manual.",
-      "States": [{ "Image": "icons/key-aim-right", "ShowTitle": false }], "Controllers": ["Keypad"] },
-    { "Name": "Zoom (tap in, hold out)", "UUID": "local.webcam-control.streamdeck.zoom-tap-hold", "Icon": "icons/action-zoom-tap-hold",
+      "States": [
+        {
+          "Image": "icons/key-aim-right",
+          "ShowTitle": false
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Name": "Zoom (tap in, hold out)",
+      "UUID": "local.webcam-control.streamdeck.zoom-tap-hold",
+      "Icon": "icons/action-zoom-tap-hold",
       "Tooltip": "Tap to zoom in a step; hold to zoom out. One key for small decks.",
-      "States": [{ "Image": "icons/key-zoom-tap-hold", "ShowTitle": false }], "Controllers": ["Keypad"] },
-    { "Name": "Zoom In", "UUID": "local.webcam-control.streamdeck.zoom-in", "Icon": "icons/action-zoom-in",
+      "States": [
+        {
+          "Image": "icons/key-zoom-tap-hold",
+          "ShowTitle": false
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Name": "Zoom In",
+      "UUID": "local.webcam-control.streamdeck.zoom-in",
+      "Icon": "icons/action-zoom-in",
       "Tooltip": "Zoom in (hold to keep zooming). Switches to manual.",
-      "States": [{ "Image": "icons/key-zoom-in", "ShowTitle": false }], "Controllers": ["Keypad"] },
-    { "Name": "Zoom Out", "UUID": "local.webcam-control.streamdeck.zoom-out", "Icon": "icons/action-zoom-out",
+      "States": [
+        {
+          "Image": "icons/key-zoom-in",
+          "ShowTitle": false
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Name": "Zoom Out",
+      "UUID": "local.webcam-control.streamdeck.zoom-out",
+      "Icon": "icons/action-zoom-out",
       "Tooltip": "Zoom out (hold to keep zooming). Switches to manual.",
-      "States": [{ "Image": "icons/key-zoom-out", "ShowTitle": false }], "Controllers": ["Keypad"] },
-    { "Name": "Center", "UUID": "local.webcam-control.streamdeck.center", "Icon": "icons/action-center",
+      "States": [
+        {
+          "Image": "icons/key-zoom-out",
+          "ShowTitle": false
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Name": "Center",
+      "UUID": "local.webcam-control.streamdeck.center",
+      "Icon": "icons/action-center",
       "Tooltip": "Re-center the aim. Switches to manual.",
-      "States": [{ "Image": "icons/key-center", "ShowTitle": false }], "Controllers": ["Keypad"] }
+      "States": [
+        {
+          "Image": "icons/key-center",
+          "ShowTitle": false
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Name": "HDR",
+      "UUID": "local.webcam-control.streamdeck.hdr",
+      "Icon": "icons/action-hdr",
+      "Tooltip": "Toggle HDR. Key shows On/Off.",
+      "States": [
+        {
+          "Image": "icons/key-hdr",
+          "ShowTitle": false
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Name": "Auto White Balance",
+      "UUID": "local.webcam-control.streamdeck.wb-auto",
+      "Icon": "icons/action-wb-auto",
+      "Tooltip": "Toggle auto white balance. Key shows Auto or the Kelvin value.",
+      "States": [
+        {
+          "Image": "icons/key-wb-auto",
+          "ShowTitle": false
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Name": "Warmer",
+      "UUID": "local.webcam-control.streamdeck.wb-warmer",
+      "Icon": "icons/action-wb-warmer",
+      "Tooltip": "Warmer look (+200 K, hold to repeat). Turns auto white balance off.",
+      "States": [
+        {
+          "Image": "icons/key-wb-warmer",
+          "ShowTitle": false
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Name": "Cooler",
+      "UUID": "local.webcam-control.streamdeck.wb-cooler",
+      "Icon": "icons/action-wb-cooler",
+      "Tooltip": "Cooler look (−200 K, hold to repeat). Turns auto white balance off.",
+      "States": [
+        {
+          "Image": "icons/key-wb-cooler",
+          "ShowTitle": false
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Name": "Brightness Up",
+      "UUID": "local.webcam-control.streamdeck.brightness-up",
+      "Icon": "icons/action-brightness-up",
+      "Tooltip": "Brightness +5 (hold to repeat).",
+      "States": [
+        {
+          "Image": "icons/key-brightness-up",
+          "ShowTitle": false
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Name": "Brightness Down",
+      "UUID": "local.webcam-control.streamdeck.brightness-down",
+      "Icon": "icons/action-brightness-down",
+      "Tooltip": "Brightness −5 (hold to repeat).",
+      "States": [
+        {
+          "Image": "icons/key-brightness-down",
+          "ShowTitle": false
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Name": "Brightness Reset",
+      "UUID": "local.webcam-control.streamdeck.brightness-reset",
+      "Icon": "icons/action-brightness-reset",
+      "Tooltip": "Reset brightness to the camera default.",
+      "States": [
+        {
+          "Image": "icons/key-brightness-reset",
+          "ShowTitle": false
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ]
+    }
   ]
 }
