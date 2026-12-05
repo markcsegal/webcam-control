@@ -1,0 +1,71 @@
+# OBSBOT USB protocol notes
+
+A findings log. Mark each claim as **verified** (observed on our hardware) or
+**reported** (from someone else's work, unverified here).
+
+## Background
+
+OBSBOT cameras are UVC (USB Video Class) devices. Control comes in two layers:
+
+1. **Standard UVC controls**: a Camera Terminal (exposure, focus, zoom, pan/tilt)
+   and a Processing Unit (brightness, white balance, ...). Spec-defined.
+2. **Vendor Extension Unit (XU)**: opaque byte blobs carrying the AI features
+   (tracking, framing, gestures, HDR, background effects).
+
+Requests use the standard UVC encoding: `bmRequestType` 0x21 (SET) / 0xA1 (GET),
+`wValue = selector << 8`, `wIndex = unit << 8 | interface`.
+
+## OBSBOT Meet 2 (USB 3564:fefb): verified 2026-12-04
+
+Descriptor:
+
+| Entity | ID | Notes |
+|---|---|---|
+| VideoControl interface | 0 | |
+| Camera Terminal | 1 | bmControls `3a 3e 02`: AE mode, exposure abs/rel, focus abs, zoom abs/rel, pan-tilt abs/rel, roll abs, focus auto |
+| Processing Unit | 3 | bmControls `df f7`: everything except gamma and hue-auto |
+| Extension Unit | 2 | GUID `{9A1E7291-6843-4683-6D92-39BC7906EE49}`, 7 selectors (1–7), each GET_LEN = 60, GET_INFO = 0x03 (GET+SET) |
+
+Ranges (GET_MIN/MAX/DEF): brightness 0–100 (def 50), contrast/saturation/sharpness/hue
+0–100 (def 50), gain 1–64, backlight 0–18 (def 9), wb-temperature 2000–10000 K
+(def 5000), exposure time 1–2500 (×100 µs, def 330), focus 0–100, zoom 0–100.
+
+Verified writes: `wb-auto` 1↔0 and `wb-temperature` while auto is off take effect
+and read back. Writes work from macOS without claiming the device.
+
+XU selector snapshot (GET_CUR, idle, tracking state unknown at the time):
+
+- sel 1, 3, 5: all zero
+- sel 2: GET_CUR returned only 1 byte (`00`). This looks like a command/response
+  channel, not a state register.
+- sel 4: `01 00 ...`
+- sel 6: `27 00 00 02 00 00 00 00 01 03 1e 00 00 01 01 00 00 00 00 00 01 00 21 00 00 01 03 00 00 00 00 1e 00 01 00 00 00 00 44 06 00 ...`, which looks like a live status block
+- sel 7: `06 00 ...`
+
+## Prior art (reported, unverified)
+
+- **samliddicott/meet4k** (LGPL-2.1, Rust/Linux), for the **Meet 4K**. Uses XU
+  **unit 6, selector 6**, 60-byte zero-padded writes of `[param, nbytes, data...]`:
+  - effect: `00 01 {00 off | 01 background | 02 track}`
+  - HDR `01 01 {0|1}`, face auto-exposure `03 01 {0|1}`
+  - field of view `04 01 {00=86° | 01=78° | 02=65°}`
+  - background mode `05 01 {01 solid | 11 bitmap | 12 blur}`, blur level `06 01 <0..64>`
+  - noise reduction `0a 01 {0|1}`, sleep timeout `0b 02 <u16 LE seconds>`
+  - auto-frame `0d 02 {00 ff group | 01 00 face | 01 01 body}`
+  - status read: GET_CUR unit 6 sel 6 (60 bytes)
+  - Note: the Meet 2 XU is unit **2**, not 6, so these won't transfer verbatim.
+    They might still match a Meet 4K.
+- **Tiny 2 write-up** (dev.to, "I reverse engineered a webcam so Claude could
+  point it at things"): framed "V3" command packets on XU selector 2, flat status
+  reads on selector 6. This matches the shape of what the Meet 2 exposes.
+- **lxman/obsbot-mcp**: Tiny 2 controller with a raw XU get/set debug probe.
+
+## Method for the vendor features
+
+1. Read-only diffing: run `obsbotctl xu watch 6` while toggling each feature in
+   OBSBOT Center, and record which bytes change. That tells us how to read state.
+2. Port the Tiny 2 packet framing to selector 2, send only known-shaped commands,
+   and confirm the effect through selector 6. **No fuzzing**: random XU writes risk
+   factory resets or worse.
+3. Fallback: capture OBSBOT Center's USB traffic on Windows (USBPcap) or Linux
+   (usbmon). On macOS that requires disabling SIP.

@@ -1,0 +1,51 @@
+import Foundation
+
+/// OBSBOT (Remo Tech) cameras. USB vendor ID 0x3564.
+public enum Obsbot {
+    public static let vendorID: UInt16 = 0x3564
+
+    /// Known product IDs. Others with the vendor ID still work for standard controls.
+    public static let models: [UInt16: String] = [
+        0xFEFB: "Meet 2",
+        0xFEFC: "Tail 2",
+    ]
+
+    /// All connected OBSBOT cameras that expose a UVC VideoControl interface.
+    public static func cameras() -> [UVCDevice] {
+        UVCDevice.list(vendorID: vendorID).compactMap { info in
+            guard let dev = try? UVCDevice(info), dev.layout.cameraTerminal != nil || dev.layout.processingUnit != nil
+            else { return nil }
+            return dev
+        }
+    }
+
+    /// Select a camera by 1-based index or case-insensitive name/serial substring. nil = first.
+    public static func camera(matching query: String?) throws -> UVCDevice {
+        let all = cameras()
+        guard !all.isEmpty else { throw UVCError.notFound("no OBSBOT cameras connected") }
+        guard let q = query else { return all[0] }
+        if let n = Int(q), n >= 1, n <= all.count { return all[n - 1] }
+        if let hit = all.first(where: { $0.info.product.localizedCaseInsensitiveContains(q) || $0.info.serial == q }) {
+            return hit
+        }
+        throw UVCError.notFound(q)
+    }
+}
+
+extension UVCDevice {
+    /// Human model name: from the known table, else the USB product string.
+    public var modelName: String {
+        Obsbot.models[info.productID].map { "OBSBOT \($0)" } ?? info.product
+    }
+
+    /// The vendor extension unit (OBSBOT cameras expose one).
+    public var vendorUnit: UVCLayout.ExtensionUnit? { layout.extensionUnits.first }
+
+    /// Read-only: current value of a vendor XU selector, using the device-reported length.
+    public func readVendor(selector: UInt8, unit: UInt8? = nil) throws -> [UInt8] {
+        guard let u = unit ?? vendorUnit?.id else { throw UVCError.unsupported("vendor extension unit") }
+        let lenBytes = try get(.getLen, unit: u, selector: selector, length: 2)
+        let len = Int(lenBytes[0]) | Int(lenBytes.count > 1 ? lenBytes[1] : 0) << 8
+        return try get(.getCur, unit: u, selector: selector, length: len)
+    }
+}
