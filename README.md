@@ -15,6 +15,8 @@ OBSBOT Center and the vendor Stream Deck plugin.
 Sources/CUVC        C shim over IOKit: enumerate, read descriptors, control transfers
 Sources/ObsbotKit   Swift core: descriptor parsing, standard UVC controls, vendor XU access
 Sources/webcamctl   CLI
+Sources/WebcamControlStreamDeck  Stream Deck plugin (native; raw WebSocket protocol, icons drawn in code)
+streamdeck/manifest.json        plugin manifest
 Sources/WebcamControl  Menu bar app (SwiftUI); scripts/build-app.sh bundles + installs to ~/Applications
 docs/PROTOCOL.md    What we know about the hardware (findings log)
 ```
@@ -45,4 +47,4 @@ swift build -c release
 | Face vs global focus | Readable; write not yet mapped |
 | Menu bar app (`scripts/build-app.sh --open`) | Working: tracking, framing, manual hold/zoom/aim, HDR, white balance, brightness |
 | Manual pan/tilt | Working (standard UVC; only applies with tracking off) |
-| Stream Deck plugin | Planned |
+| Stream Deck plugin (`scripts/build-plugin.sh`) | Working: AI framing cycle, manual, aim, zoom, center |

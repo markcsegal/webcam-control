@@ -1,0 +1,61 @@
+import Foundation
+
+/// Manual zoom/aim with AI tracking off. Shared by the menu app and Stream Deck.
+///
+/// The camera animates moves, so an immediate read returns the in-flight position,
+/// and it reports pan with inverted sign. We therefore keep our own target while
+/// the user is actively adjusting, and resync from the camera once it has been idle.
+public final class ManualControl {
+    public let device: UVCDevice
+    public var aimStep: Double = 2      // degrees per nudge
+    public var zoomStep: Int = 5        // zoom units per step
+
+    private var aim = PanTilt(pan: 0, tilt: 0)
+    private var zoom = 0
+    private var zoomRange = 0...100
+    private var lastMove = Date.distantPast
+    private let idleResync: TimeInterval = 1.0
+
+    public init(device: UVCDevice) { self.device = device }
+
+    private func syncIfIdle() {
+        guard Date().timeIntervalSince(lastMove) > idleResync else { return }
+        if let pt = try? device.readPanTilt() { aim = PanTilt(pan: -pt.pan, tilt: pt.tilt) }
+        if let z = try? device.read(.zoom) {
+            zoom = z.current
+            if let lo = z.min, let hi = z.max, lo < hi { zoomRange = lo...hi }
+        }
+    }
+
+    /// Turn AI tracking off (if on), keeping the current shot.
+    public func enterManual() throws {
+        if device.supportsAI, try device.aiStatus().tracking {
+            try device.setTracking(false)
+            lastMove = .distantPast
+        }
+    }
+
+    public func nudge(pan dp: Double, tilt dt: Double) throws {
+        try enterManual()
+        syncIfIdle()
+        aim = PanTilt(pan: aim.pan + dp * aimStep, tilt: aim.tilt + dt * aimStep)
+        try device.setPanTilt(aim)
+        lastMove = Date()
+    }
+
+    public func recenter() throws {
+        try enterManual()
+        aim = PanTilt(pan: 0, tilt: 0)
+        try device.setPanTilt(aim)
+        lastMove = Date()
+    }
+
+    /// Positive steps zoom in.
+    public func zoom(by steps: Int) throws {
+        try enterManual()
+        syncIfIdle()
+        zoom = min(max(zoom + steps * zoomStep, zoomRange.lowerBound), zoomRange.upperBound)
+        try device.write(.zoom, zoom)
+        lastMove = Date()
+    }
+}
