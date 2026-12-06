@@ -182,7 +182,19 @@ struct MenuView: View {
                 }
                 .transition(.opacity.combined(with: .move(edge: .top)))
             }
+
+            if model.focusSupported {
+                switchRow("Auto focus", detail: model.focusAuto ? nil : "\(Int(model.focus))",
+                          isOn: Binding(get: { model.focusAuto }, set: { model.setFocusAuto($0) }))
+                if !model.focusAuto {
+                    Slider(value: $model.focus, in: model.focusRange) { editing in
+                        if !editing { model.applyFocus() }
+                    }
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+                }
+            }
         }
+        .animation(.easeInOut(duration: 0.18), value: model.focusAuto)
         .animation(.easeInOut(duration: 0.18), value: model.wbAuto)
         .animation(.easeInOut(duration: 0.18), value: model.brightnessAuto)
     }
