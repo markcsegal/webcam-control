@@ -9,7 +9,7 @@ no account, no vendor app running in the background, nothing sent over the netwo
 <img src="docs/images/menu.png" width="300" alt="Webcam Control menu bar panel: camera picker, AI tracking or Manual, framing modes, HDR, auto white balance, auto brightness">
 
 - **Menu bar app**: AI tracking or manual mode, framing (close-up / upper body /
-  group), manual aim and zoom, HDR, white balance, brightness. It lives only in the
+  group), manual aim and zoom, HDR, white balance, brightness, focus. It lives only in the
   menu bar: no Dock icon, no main window to keep open. Opens at login if you want.
 - **Stream Deck plugin**: AI framing cycle, manual aim (hold to accelerate), zoom,
   HDR, white balance and brightness keys, each showing live camera state.

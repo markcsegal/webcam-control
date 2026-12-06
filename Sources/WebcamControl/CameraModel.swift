@@ -29,6 +29,9 @@ final class CameraModel: ObservableObject {
     @Published var brightnessDefault: Double = 50
     /// UI state: slider hidden while brightness sits at its default.
     @Published var brightnessAuto = true
+    @Published var focusAuto = true
+    @Published var focus: Double = 0
+    @Published var focusRange: ClosedRange<Double> = 0...100
 
     /// Manual zoom/aim logic shared with the Stream Deck plugin.
     private var manual: ManualControl?
@@ -126,6 +129,11 @@ final class CameraModel: ObservableObject {
                 if let d = b.defaultValue { brightnessDefault = Double(d) }
                 if brightness != brightnessDefault { brightnessAuto = false }
             }
+            if let a = try? d.read(.focusAuto) { focusAuto = a.current != 0 }
+            if let f = try? d.read(.focus) {
+                focus = Double(f.current)
+                if let lo = f.min, let hi = f.max, lo < hi { focusRange = Double(lo)...Double(hi) }
+            }
             error = nil
         } catch {
             self.error = "\(error)"
@@ -211,5 +219,20 @@ final class CameraModel: ObservableObject {
 
     func applyBrightness() {
         perform("Brightness") { try $0.write(.brightness, Int(brightness.rounded())) }
+    }
+
+    var focusSupported: Bool { device.map { $0.supports(.focusAuto) && $0.supports(.focus) } ?? false }
+
+    /// Turning auto off keeps the lens where autofocus left it.
+    func setFocusAuto(_ on: Bool) {
+        focusAuto = on
+        perform("Focus") { d in
+            try d.write(.focusAuto, on ? 1 : 0)
+            if !on { focus = Double(try d.read(.focus).current) }
+        }
+    }
+
+    func applyFocus() {
+        perform("Focus") { try $0.write(.focus, Int(focus.rounded())) }
     }
 }
