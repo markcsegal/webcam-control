@@ -1,5 +1,5 @@
 // Draws the Elgato Marketplace assets into store/:
-//   app-icon.png (288×288) and gallery-1…3.png (1920×960),
+//   app-icon.png (288×288), thumbnail.png and gallery-1…3.png (1920×960),
 // from the app icon and the real Stream Deck screenshots in docs/images
 // (cropped to the keys, so the app's header and account avatar aren't shown).
 //
@@ -39,9 +39,10 @@ func background(_ r: CGRect) {
 }
 
 func text(_ s: String, at p: CGPoint, size: CGFloat, weight: NSFont.Weight = .bold,
-          color: NSColor = textMain, width: CGFloat = 820) -> CGFloat {
+          color: NSColor = textMain, width: CGFloat = 820, align: NSTextAlignment = .left) -> CGFloat {
     let para = NSMutableParagraphStyle()
     para.lineSpacing = size >= 60 ? 0 : size * 0.22
+    para.alignment = align
     let attrs: [NSAttributedString.Key: Any] = [
         .font: NSFont.systemFont(ofSize: size, weight: weight), .foregroundColor: color, .paragraphStyle: para,
     ]
@@ -107,6 +108,17 @@ func place(_ img: NSImage, in r: CGRect, radius: CGFloat = 28) {
 
 let icon = NSImage(contentsOf: root.appendingPathComponent("assets/AppIcon.png"))!
 try! canvas(288, 288) { r in icon.draw(in: r) }.write(to: out.appendingPathComponent("app-icon.png"))
+
+// MARK: thumbnail: the store card (icon, name, one line)
+
+try! canvas(W, H) { r in
+    background(r)
+    let s: CGFloat = 340
+    icon.draw(in: CGRect(x: (CGFloat(W) - s) / 2, y: 470, width: s, height: s))
+    _ = text("Webcam Control", at: CGPoint(x: 0, y: 440), size: 120, width: CGFloat(W), align: .center)
+    _ = text("AI framing for OBSBOT webcams, on your Stream Deck", at: CGPoint(x: 0, y: 270), size: 46,
+             weight: .medium, color: textSub, width: CGFloat(W), align: .center)
+}.write(to: out.appendingPathComponent("thumbnail.png"))
 
 let deckRect = CGRect(x: 1000, y: 150, width: 800, height: 660)
 
