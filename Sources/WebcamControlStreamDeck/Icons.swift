@@ -51,7 +51,8 @@ enum Icons {
         ctx.setStrokeColor(foreground)
         ctx.setLineCap(.round)
         ctx.setLineJoin(.round)
-        draw(glyph, ctx, fg: foreground)
+        // Transparent background = action-list/category icon: Elgato requires those white-only.
+        draw(glyph, ctx, fg: foreground, mono: background == nil)
         ctx.restoreGState()
 
         let data = NSMutableData()
@@ -129,7 +130,7 @@ enum Icons {
         }
     }
 
-    private static func draw(_ g: Glyph, _ c: CGContext, fg: CGColor) {
+    private static func draw(_ g: Glyph, _ c: CGContext, fg: CGColor, mono: Bool) {
         switch g {
         case .closeUp:
             let r = frame(c); c.saveGState(); c.clip(to: r.insetBy(dx: 0.03, dy: 0.03))
@@ -172,6 +173,13 @@ enum Icons {
                      maxSize: 90, color: fg)
             c.restoreGState()
         case .warmer, .cooler:
+            if mono {
+                // Outlined dot with a solid arrow.
+                c.setLineWidth(0.06)
+                c.strokeEllipse(in: CGRect(x: 0.20, y: 0.20, width: 0.60, height: 0.60))
+                triangle(c, center: CGPoint(x: 0.5, y: 0.5), size: 0.16, angle: g == .warmer ? .pi / 2 : -.pi / 2)
+                return
+            }
             c.setFillColor(g == .warmer ? amber : blue)
             c.fillEllipse(in: CGRect(x: 0.22, y: 0.22, width: 0.56, height: 0.56))
             c.setFillColor(fg)
