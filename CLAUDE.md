@@ -33,6 +33,7 @@ What the owner cares about, in priority order:
 | `scripts/release.sh` | Build + Developer ID sign + notarize + staple; outputs to `build/release/` (app as a `.dmg`) |
 | `scripts/make-dmg.sh` | Drag-to-Applications disk image (Finder layout via AppleScript; Finder may ask for automation permission once) |
 | `scripts/make-icon.swift`, `scripts/make-dmg-background.swift` | Draw the app icon and DMG background in code; outputs committed in `assets/` |
+| `scripts/make-store-assets.swift` | Elgato Marketplace app icon (288×288) and gallery images (1920×960) into `store/`, from `assets/AppIcon.png` and the deck screenshots (cropped to the keys) |
 | `docs/PROTOCOL.md` | **Hardware findings log.** Read this before touching any vendor command |
 
 IDs: app `io.github.markcsegal.webcam-control`, plugin
@@ -140,7 +141,9 @@ Decided:
 Next:
 1. Announce: Reddit (r/streamdeck, r/macapps, OBSBOT communities), Show HN.
    Drafts were written in the session that went public.
-2. Elgato Marketplace submission (Maker account, store assets; plugin is macOS-only).
+2. Elgato Marketplace submission (Maker account; plugin is macOS-only; declare AI use).
+   Store assets are ready in `store/`. Action-list icons are white-only as required
+   (2026-12-10); the next release must ship that change.
 3. Optional: a Homebrew cask.
 4. Ideas: saved-shot key (recall zoom + aim); face/global focus **write**
    (byte 13 can be read but the command isn't mapped yet); more models via
