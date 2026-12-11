@@ -154,10 +154,13 @@ Decided:
   search-friendly description are set; the README has real screenshots.
 
 Next:
-1. Announce: Reddit (r/streamdeck, r/macapps, OBSBOT communities), Show HN.
-   Drafts were written in the session that went public.
+1. Announce: Reddit (r/streamdeck, r/macapps, OBSBOT communities), Show HN, planned
+   for after the Marketplace listing. Drafts were written in the session that went public.
 2. Elgato Marketplace: **v0.1.6 plugin submitted for review 2026-12-10** (assets from
-   `store/`, AI use declared). Next: respond to review feedback; once listed, link it
+   `store/`). The Maker Console has no AI toggle: AI use is declared by an "AI disclosure:"
+   paragraph appended to the listing description (Claude wrote much of the code, owner
+   directed and hardware-tested, images drawn by code). Review takes 4–10 working days;
+   feedback arrives by email from maker@elgato.com. Next: respond to review feedback; once listed, link it
    from the README. SDKVersion 3 enables DRM, so never write into the plugin folder at runtime.
 3. Optional: a Homebrew cask.
 4. Tiny 2: same command set (Tiny4Linux) plus upper body / close-up. Open question
