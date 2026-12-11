@@ -33,7 +33,7 @@ What the owner cares about, in priority order:
 | `scripts/release.sh` | Build + Developer ID sign + notarize + staple; outputs to `build/release/` (app as a `.dmg`) |
 | `scripts/make-dmg.sh` | Drag-to-Applications disk image (Finder layout via AppleScript; Finder may ask for automation permission once) |
 | `scripts/make-icon.swift`, `scripts/make-dmg-background.swift` | Draw the app icon and DMG background in code; outputs committed in `assets/` |
-| `scripts/make-store-assets.swift` | Elgato Marketplace app icon (288×288) and gallery images (1920×960) into `store/`, from `assets/AppIcon.png` and the deck screenshots (cropped to the keys) |
+| `scripts/make-store-assets.swift` | Elgato Marketplace app icon (288×288), thumbnail and gallery images (1920×960) into `store/`, from `assets/AppIcon.png` and the deck screenshots (cropped to the keys) |
 | `docs/PROTOCOL.md` | **Hardware findings log.** Read this before touching any vendor command |
 
 IDs: app `io.github.markcsegal.webcam-control`, plugin
@@ -135,15 +135,16 @@ Decided:
   `com.apple.security.device.usb` entitlement, and app review).
 
 - **Public since 2026-12-04**: https://github.com/markcsegal/webcam-control, with
-  latest release **v0.1.2** (2026-12-05: DMG, plugin, CLI, SHA256SUMS). Repo topics and a
+  latest release **v0.1.3** (2026-12-10: Marketplace-ready plugin with SDK 3/DRM, Stream Deck 7.1+,
+  white list icons; DMG, plugin, CLI, SHA256SUMS). Repo topics and a
   search-friendly description are set; the README has real screenshots.
 
 Next:
 1. Announce: Reddit (r/streamdeck, r/macapps, OBSBOT communities), Show HN.
    Drafts were written in the session that went public.
 2. Elgato Marketplace submission (Maker account; plugin is macOS-only; declare AI use).
-   Store assets are ready in `store/`. Action-list icons are white-only as required
-   (2026-12-10); the next release must ship that change.
+   Store assets are ready in `store/`. v0.1.3's plugin meets the upload checks
+   (SDKVersion 3 enables DRM, so never write into the plugin folder at runtime).
 3. Optional: a Homebrew cask.
 4. Ideas: saved-shot key (recall zoom + aim); face/global focus **write**
    (byte 13 can be read but the command isn't mapped yet); more models via
