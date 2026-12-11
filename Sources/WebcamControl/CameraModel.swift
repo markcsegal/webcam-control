@@ -62,9 +62,12 @@ final class CameraModel: ObservableObject {
     func start() {
         refreshCameras()
         timer?.invalidate()
-        timer = Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { [weak self] _ in
+        let t = Timer(timeInterval: 1.5, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.poll() }
         }
+        // .common so it keeps firing while the panel is open and being clicked.
+        RunLoop.main.add(t, forMode: .common)
+        timer = t
     }
 
     func stop() {
@@ -92,6 +95,10 @@ final class CameraModel: ObservableObject {
     }
 
     var aiSupported: Bool { device?.supportsAI ?? false }
+    var framingModes: [Framing] { device?.framingModes ?? [] }
+    var hdrSupported: Bool { device?.supportsHDR ?? false }
+    /// Zoom stays user-controlled during AI tracking (Tiny 3), so show it in AI mode too.
+    var zoomInAIMode: Bool { device?.aiProtocol.map { !$0.aiControlsZoom } ?? false }
     var currentID: String { device?.persistentID ?? "" }
 
     private var stillConnected: Bool {
@@ -154,7 +161,7 @@ final class CameraModel: ObservableObject {
     func setFraming(_ f: Framing) {
         perform("Framing") { d in
             try d.setFraming(f)
-            if f != .off, try d.aiStatus().framing == .off { try d.setTracking(true) }
+            if f != .off, d.aiProtocol == .meet, try d.aiStatus().framing == .off { try d.setTracking(true) }
         }
         status = try? device?.aiStatus()
     }

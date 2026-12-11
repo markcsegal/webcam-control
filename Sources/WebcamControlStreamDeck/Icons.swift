@@ -7,7 +7,7 @@ import UniformTypeIdentifiers
 /// All plugin artwork is drawn in code (no third-party or SF Symbol assets),
 /// both for the static manifest PNGs and for live key images.
 enum Glyph {
-    case closeUp, upperBody, group, aiOff, manual
+    case closeUp, upperBody, group, desk, aiOff, manual
     case up, down, left, right
     case zoomIn, zoomOut, zoomTapHold, center, camera
     case hdr, awb, warmer, cooler, brightUp, brightDown, brightReset
@@ -142,6 +142,12 @@ enum Icons {
             let r = frame(c); c.saveGState(); c.clip(to: r.insetBy(dx: 0.03, dy: 0.03))
             person(c, x: 0.31, y: 0.40, s: 0.42); person(c, x: 0.69, y: 0.40, s: 0.42)
             person(c, x: 0.5, y: 0.44, s: 0.50); c.restoreGState()
+        case .desk: // laptop on a desk, seen from above-front
+            _ = frame(c)
+            c.setLineWidth(0.045)
+            c.stroke(CGRect(x: 0.36, y: 0.46, width: 0.28, height: 0.18))
+            c.move(to: CGPoint(x: 0.30, y: 0.40)); c.addLine(to: CGPoint(x: 0.70, y: 0.40)); c.strokePath()
+            c.move(to: CGPoint(x: 0.22, y: 0.30)); c.addLine(to: CGPoint(x: 0.78, y: 0.30)); c.strokePath()
         case .aiOff:
             _ = frame(c)
             person(c, x: 0.5, y: 0.40, s: 0.80)

@@ -14,10 +14,13 @@ public enum Obsbot {
         0xFEF3: "Meet 4K", // reported (6e30:fef3), unverified
     ]
 
-    /// Models whose vendor (AI) command set has been verified on real hardware.
-    /// Other models get standard UVC controls only, so we never send untested
-    /// vendor writes to a camera. See docs/PROTOCOL.md before adding one.
-    public static let aiVerifiedProducts: Set<UInt16> = [0xFEFB, 0xFEFE]
+    /// Models whose vendor (AI) command set has been verified on real hardware,
+    /// and which command dialect each speaks. Other models get standard UVC
+    /// controls only, so we never send untested vendor writes to a camera.
+    /// See docs/PROTOCOL.md before adding one.
+    public static let aiVerifiedProducts: [UInt16: AIProtocol] = [
+        0xFEFB: .meet, 0xFEFE: .meet, 0xFF02: .tiny,
+    ]
 
     /// Models whose pan/tilt readback reports pan with the opposite sign to what
     /// was written (verified: Meet 2, Meet SE). The Tiny 3 reads back as written.
@@ -61,10 +64,14 @@ extension UVCDevice {
         Obsbot.models[info.productID].map { "OBSBOT \($0)" } ?? info.product
     }
 
-    /// True only for models whose AI command set is verified (see Obsbot.aiVerifiedProducts).
-    public var supportsAI: Bool {
-        info.vendorID == 0x3564 && Obsbot.aiVerifiedProducts.contains(info.productID) && vendorUnit != nil
+    /// The verified AI command dialect, or nil for standard controls only.
+    public var aiProtocol: AIProtocol? {
+        guard info.vendorID == 0x3564, vendorUnit != nil else { return nil }
+        return Obsbot.aiVerifiedProducts[info.productID]
     }
+
+    /// True only for models whose AI command set is verified (see Obsbot.aiVerifiedProducts).
+    public var supportsAI: Bool { aiProtocol != nil }
 
     /// True if pan reads back with inverted sign (see Obsbot.panReadbackInvertedProducts).
     public var panReadbackInverted: Bool { Obsbot.panReadbackInvertedProducts.contains(info.productID) }

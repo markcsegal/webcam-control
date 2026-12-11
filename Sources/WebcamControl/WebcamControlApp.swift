@@ -88,28 +88,25 @@ struct MenuView: View {
 
             // Both panels always occupy layout so switching modes never resizes the window.
             ZStack(alignment: .topLeading) {
-                Picker("Framing", selection: Binding(
-                    get: { model.status?.framing ?? .off },
-                    set: { model.setFraming($0) })
-                ) {
-                    Text("Close-up").tag(Framing.closeUp)
-                    Text("Upper body").tag(Framing.upperBody)
-                    Text("Group").tag(Framing.group)
+                HStack(alignment: .top, spacing: 14) {
+                    Picker("Framing", selection: Binding(
+                        get: { model.status?.framing ?? .off },
+                        set: { model.setFraming($0) })
+                    ) {
+                        ForEach(model.framingModes, id: \.self) { Text($0.label).tag($0) }
+                    }
+                    .pickerStyle(.radioGroup)
+                    .labelsHidden()
+                    .fixedSize()
+                    if model.zoomInAIMode { zoomSlider }
                 }
-                .pickerStyle(.radioGroup)
-                .labelsHidden()
                 .opacity(model.tracking ? 1 : 0)
                 .allowsHitTesting(model.tracking)
 
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(alignment: .center, spacing: 14) {
                         dpad
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Zoom \(Int(model.zoom))").font(.caption).foregroundStyle(.secondary)
-                            Slider(value: $model.zoom, in: model.zoomRange) { editing in
-                                if !editing { model.applyZoom() }
-                            }
-                        }
+                        zoomSlider
                     }
                     // Stored as "follows mirrored preview" (default on); on reverses that.
                     SwitchRow(title: "Reverse left/right", isOn: Binding(
@@ -121,6 +118,15 @@ struct MenuView: View {
                 .allowsHitTesting(!model.tracking)
             }
             .frame(maxWidth: .infinity, alignment: .topLeading)
+        }
+    }
+
+    private var zoomSlider: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("Zoom \(Int(model.zoom))").font(.caption).foregroundStyle(.secondary)
+            Slider(value: $model.zoom, in: model.zoomRange) { editing in
+                if !editing { model.applyZoom() }
+            }
         }
     }
 
@@ -153,7 +159,7 @@ struct MenuView: View {
 
     private var imageSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if model.aiSupported {
+            if model.hdrSupported {
                 switchRow("HDR", detail: nil,
                           isOn: Binding(get: { model.status?.hdr ?? false }, set: { model.setHDR($0) }))
             }

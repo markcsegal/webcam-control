@@ -58,13 +58,15 @@ shared via `SharedSettings` (selected camera, pan direction).
 ### Verified models (AI controls enabled)
 - **Meet 2**, 3564:fefb
 - **Meet SE**, 3564:fefe (same protocol; zoom range 0–12 instead of 0–100)
+- **Tiny 3**, 3564:ff02: `AIProtocol.tiny`, Tiny 2 command set `16 02 <mode> <sub>`
+  on selector 6. Person, Group and Desk. Zoom stays user-controlled during tracking.
+  **No HDR control**: an AI command soon after an HDR change wedges the camera until
+  it sleeps. Retest when the firmware changes.
 
 Any other OBSBOT camera gets **standard controls only** (`Obsbot.aiVerifiedProducts`).
 
-### Standard controls only
-- **Tiny 3**, 3564:ff02: physical gimbal, pan/tilt ±130°. Pan reads back with the
-  sign as written. The firmware mishandles a repeated pan value, so `setPanTilt`
-  never repeats one. Its XU (22 selectors) isn't mapped yet.
+Tiny 3 gimbal: pan/tilt ±130°, pan reads back with the sign as written, and the
+firmware mishandles a repeated pan value, so `setPanTilt` never repeats one.
 
 ## Rules
 
@@ -142,8 +144,9 @@ Decided:
   `com.apple.security.device.usb` entitlement, and app review).
 
 - **Public since 2026-12-04**: https://github.com/markcsegal/webcam-control, with
-  latest release **v0.1.4** (2026-12-10: Tiny 3 standard controls + pan/tilt fix,
-  Reverse left/right switch; DMG, plugin, CLI, SHA256SUMS). v0.1.3 made the plugin
+  latest release **v0.1.5** (2026-12-10: Tiny 3 AI tracking, Person / Group / Desk,
+  no HDR on the Tiny 3; DMG, plugin, CLI, SHA256SUMS). v0.1.4 added Tiny 3 standard
+  controls + the pan/tilt fix and the Reverse left/right switch. v0.1.3 made the plugin
   Marketplace-ready (SDK 3/DRM, Stream Deck 7.1+, white list icons). Repo topics and a
   search-friendly description are set; the README has real screenshots.
 
@@ -154,8 +157,8 @@ Next:
    Store assets are ready in `store/`. v0.1.3's plugin meets the upload checks
    (SDKVersion 3 enables DRM, so never write into the plugin folder at runtime).
 3. Optional: a Homebrew cask.
-4. Tiny 3 AI controls: map with OBSBOT Center one-click diffs (status byte 24 looks
-   like tracking: 02 on, 00 off). Then add 0xFF02 to `aiVerifiedProducts`.
+4. Tiny 2: same command set (Tiny4Linux) plus upper body / close-up. Open question
+   for the owner: allow "community-reported" models (would relax the verified-only rule).
 5. Ideas: saved-shot key (recall zoom + aim); face/global focus **write**
    (byte 13 can be read but the command isn't mapped yet); more models via
    community `webcamctl info` / `xu get 6` reports.

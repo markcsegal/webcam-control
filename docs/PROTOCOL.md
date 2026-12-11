@@ -127,8 +127,54 @@ and (15,0)→(15,10) lands at pan 0°. Changing pan by even 1 arc-second avoids 
 every case tried. `setPanTilt` therefore adds a few arc-seconds of offset that never
 repeats the last write (harmless on the Meet 2: accepted, no movement).
 
-**Vendor/AI: not mapped, no vendor writes sent.** The selector 6 status block has a
-different layout from the Meets. Idle snapshot (AI tracking on):
+### Tiny 3 AI controls: verified 2026-12-10 (firmware updated that day via OBSBOT Center 2.0.18)
+
+The Tiny 2 command set published by **OpenFoxes/Tiny4Linux** (EUPL-1.2, read as
+reference only) works on the Tiny 3. It uses the same channel and framing as the Meets
+(unit 2, **selector 6**, 60-byte `[param, nbytes, data...]`) but a different param: AI mode
+is **`16 02 <mode> <sub>`**. Each write was sent once and confirmed by reading selector 6
+(with OBSBOT Center running; Center showed the changes).
+
+| Command | Bytes | Status byte 24 / 28 |
+|---|---|---|
+| Tracking off | `16 02 00 00` | 00 / 00 |
+| Human (normal) | `16 02 02 00` | 02 / 00 |
+| Human, upper body | `16 02 02 01` | 02 / 01 |
+| Human, close-up | `16 02 02 02` | 02 / 02 |
+| Group | `16 02 01 00` | 01 / 00 |
+| Desk (gimbal tilts to −29° to show the desk; light purple) | `16 02 05 00` | 05 / 00 |
+| HDR on / off | `01 01 01` / `01 01 00` | byte 6 → 1 / 0 (same as the Meets) |
+
+- Byte 24 shows **`06` for ~1–3 s** during a mode change (Person start reached `02`
+  after 2.7 s, with selectors 3 and 9 → `01`). Treat it as "mode change pending".
+- **Upper body / close-up do nothing visible on the Tiny 3**: the commands read back
+  (byte 28 → 01/02) but the shot doesn't change and Center doesn't offer them.
+  The app offers Person and Group only.
+- **HDR while tracking wedges the camera.** After an HDR change in Person mode, the
+  next AI command (off, person, group) within ~10 s, and still at 10 s, left byte 24
+  stuck at `06`. That happened in 3 of 3 runs, and at 80 s it was fine. While stuck,
+  the camera ignores every AI command, OBSBOT Center's included, and the light stays
+  blue with no tracking. Sleeping and waking the camera clears it (it then applies the
+  last command it got). With tracking off, HDR on/off followed **3 s later** by
+  Person→Group→off was clean twice. But in the app, HDR on (in Manual) and then
+  switching to AI a moment later wedged it too (the light stayed green that time).
+  So the window applies whether tracking is on or off, and its length is unknown.
+  **Decision: no HDR control for the Tiny 3** (`AIProtocol.supportsHDR`). Set it in
+  OBSBOT Center if needed, and retest after firmware updates. Off within 5 s of Person
+  starting, with no HDR change, is clean.
+- Selector 9: `01` Person, `ff` Group, `00` off. Sleep: byte 2 `01` (tilt goes to
+  −84°, lens down), plus bytes 9 (`01→03`) and 43 (`00→01`).
+- Turning AI on in OBSBOT Center also flips selectors 3 and 9 `00 → 01`.
+- **Zoom is independent of AI tracking** on the Tiny 3 (the gimbal follows the person;
+  zoom stays user-controlled). On the Meets, AI framing drives the zoom.
+- Desk: in, out, desk→Person and Person→off all clean; leaving desk re-levels the gimbal.
+- Light colors: green = on (AI off), blue = Person tracking, purple = Group or Desk.
+- Reported for the Tiny 2, **not tried here**: `16 02 02 03` headless, `16 02 02 04`
+  lower body, `16 02 03 00` hand, `16 02 04 00` whiteboard (no whiteboard to test);
+  status byte 2 = sleep, byte 33 = tracking speed. The Tiny 2's selector 2 "framed"
+  commands (sleep, presets, speed) carry sequence numbers and checksums: not used.
+
+Idle snapshot before the firmware update (AI tracking on):
 
 ```
 00: 2e 00 00 00 00 00 00 01 00 01 78 00 00 01 01 00

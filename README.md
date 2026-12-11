@@ -8,8 +8,8 @@ no account, no vendor app running in the background, nothing sent over the netwo
 
 <img src="docs/images/menu.png" width="300" alt="Webcam Control menu bar panel: camera picker, AI tracking or Manual, framing modes, HDR, auto white balance, auto brightness">
 
-- **Menu bar app**: AI tracking or manual mode, framing (close-up / upper body /
-  group), manual aim and zoom, HDR, white balance, brightness. It lives only in the
+- **Menu bar app**: AI tracking or manual mode, framing (Meet: close-up / upper
+  body / group; Tiny 3: person / group / desk), manual aim and zoom, HDR, white balance, brightness. It lives only in the
   menu bar: no Dock icon, no main window to keep open. Opens at login if you want.
 - **Stream Deck plugin**: AI framing cycle, manual aim (hold to accelerate), zoom,
   HDR, white balance and brightness keys, each showing live camera state.
@@ -38,7 +38,7 @@ Requires macOS 14 or later.
 |---|---|---|---|
 | OBSBOT Meet 2 | 3564:fefb | ✓ | ✓ verified |
 | OBSBOT Meet SE | 3564:fefe | ✓ | ✓ verified |
-| OBSBOT Tiny 3 | 3564:ff02 | ✓ verified (gimbal pan/tilt, zoom, white balance, brightness) | not yet: turn tracking off on the camera for manual aim |
+| OBSBOT Tiny 3 | 3564:ff02 | ✓ verified (gimbal pan/tilt, zoom, white balance, brightness) | ✓ verified (person / group / desk; no HDR, see notes) |
 | Other OBSBOT models | 3564:* | ✓ (zoom, aim, white balance, brightness, ...) | not enabled until verified |
 
 AI commands are only sent to models verified on real hardware. Other OBSBOT cameras
@@ -85,8 +85,8 @@ A real setup on a 6-key Stream Deck Mini, with a main page and two folders:
 |---|---|---|
 | <img src="docs/images/deck-main.png" width="260" alt="Main page: Back, AI Framing showing Upper body, Manual folder, HDR On"> | <img src="docs/images/deck-manual.png" width="260" alt="Manual folder: Back, aim up/down/left/right, zoom tap-in hold-out"> | <img src="docs/images/deck-image.png" width="260" alt="Image folder: brightness up/down, auto white balance, warmer, cooler"> |
 
-- **AI Framing**: each press cycles close-up → upper body → group, and the key
-  shows the current mode. From manual, it resumes AI.
+- **AI Framing**: each press cycles the camera's framing modes (Meet: close-up →
+  upper body → group; Tiny 3: person → group → desk), and the key shows the current mode. From manual, it resumes AI.
 - **Manual**: a Stream Deck folder holding the aim arrows and **Zoom (tap in,
   hold out)**. The first press switches the camera to manual and holds the shot.
   Held keys accelerate.
@@ -103,7 +103,7 @@ A real setup on a 6-key Stream Deck Mini, with a main page and two folders:
 ```sh
 webcamctl status                       # tracking, framing, HDR, focus, zoom
 webcamctl track on|off|toggle          # tracking on resumes the last framing mode
-webcamctl frame closeup|upper|group|off
+webcamctl frame closeup|upper|group|off  # Tiny 3: person|group|desk|off
 webcamctl hdr on|off|toggle
 webcamctl set wb-auto 0 && webcamctl set wb-temperature 4500
 webcamctl pantilt 5 -2                 # manual aim in degrees (tracking off)
@@ -112,6 +112,9 @@ webcamctl -c "meet se" status          # pick a camera when several are connecte
 
 ## Notes
 
+- **Tiny 3 HDR** isn't offered: with the current firmware, changing HDR and then AI
+  tracking soon after can freeze the camera's tracking until it sleeps. Set HDR in
+  OBSBOT Center if you need it.
 - **Left/right** follow a mirrored self-view (what video apps show by default).
   If they feel backwards (it depends on your video app and its mirror setting), turn on **Reverse left/right** in the menu app's Manual view.
 - **White balance** in Kelvin describes the room's light: lower values make the

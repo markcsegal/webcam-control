@@ -24,7 +24,7 @@
       "Name": "AI Framing",
       "UUID": "io.github.markcsegal.webcam-control.streamdeck.ai-framing",
       "Icon": "icons/action-ai-framing",
-      "Tooltip": "Press to cycle Close-up → Upper body → Group. From manual, resumes AI.",
+      "Tooltip": "Press to cycle the camera's framing modes (Meet: Close-up → Upper body → Group; Tiny 3: Person → Group → Desk). From manual, resumes AI.",
       "States": [
         {
           "Image": "icons/key-ai-framing",

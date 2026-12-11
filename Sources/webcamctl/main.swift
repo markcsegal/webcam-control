@@ -7,7 +7,7 @@ webcamctl — Webcam Control CLI for OBSBOT webcams (no vendor software, no netw
 USAGE
   webcamctl status                       AI tracking, framing, HDR, focus, zoom
   webcamctl track on|off|toggle          AI tracking (on resumes last framing mode)
-  webcamctl frame off|group|closeup|upper
+  webcamctl frame <mode>                 Meet: off|closeup|upper|group  Tiny 3: off|person|group|desk
   webcamctl hdr on|off|toggle
   webcamctl pantilt [<pan°> <tilt°>]     manual aim (tracking off; best when zoomed)
   webcamctl list                         connected OBSBOT cameras
@@ -124,7 +124,7 @@ do {
         tracking   \(s.tracking ? "on" : "off")
         framing    \(s.framing.label)
         hdr        \(s.hdr ? "on" : "off")
-        focus      \(s.faceFocus ? "face" : "global")
+        focus      \(s.faceFocus.map { $0 ? "face" : "global" } ?? "-")
         zoom       \(s.zoom)
         """)
 
@@ -142,10 +142,11 @@ do {
         print("tracking \(on ? "on" : "off")")
 
     case "frame":
-        guard let f = rest.first.flatMap(Framing.init(rawValue:)) else {
-            fail("usage: webcamctl frame \(Framing.allCases.map(\.rawValue).joined(separator: "|"))")
-        }
         let cam = try Obsbot.camera(matching: cameraQuery)
+        let modes = [Framing.off] + cam.framingModes
+        guard let f = rest.first.flatMap(Framing.init(rawValue:)), modes.contains(f) else {
+            fail("usage: webcamctl frame \(modes.map(\.rawValue).joined(separator: "|"))  (\(cam.modelName))")
+        }
         try cam.setFraming(f)
         print("framing \(f.label)")
 

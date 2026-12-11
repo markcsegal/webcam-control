@@ -46,6 +46,7 @@ if let i = argv.firstIndex(of: "--preview"), i + 1 < argv.count {
         ("1", .closeUp, Icons.aiBackground, Icons.white, "Close-up"),
         ("2", .upperBody, Icons.aiBackground, Icons.white, "Upper body"),
         ("3", .group, Icons.aiBackground, Icons.white, "Group"),
+        ("3d", .desk, Icons.aiBackground, Icons.white, "Desk"),
         ("4", .aiOff, Icons.keyBackground, Icons.dim, "AI off"),
         ("5", .manual, Icons.manualBackground, Icons.white, "Manual"),
         ("6", .hdr, Icons.onBackground, Icons.white, "On"),
@@ -80,6 +81,7 @@ final class Plugin {
     private var manual: ManualControl?
     struct DeckState: Equatable {
         var ai: AIStatus?
+        var hdrSupported = false
         var wbAuto: Bool?
         var kelvin: Int?
         var brightness: Int?
@@ -96,7 +98,6 @@ final class Plugin {
     private var poller: Timer?
 
     /// Order the AI key cycles through.
-    private let cycle: [Framing] = [.closeUp, .upperBody, .group]
 
     init(port: String) {
         socket = URLSession.shared.webSocketTask(with: URL(string: "ws://127.0.0.1:\(port)")!)
@@ -190,6 +191,7 @@ final class Plugin {
                 if !s.tracking {
                     try d.setTracking(true) // resume last mode
                 } else {
+                    let cycle = d.framingModes
                     let i = cycle.firstIndex(of: s.framing) ?? -1
                     try d.setFraming(cycle[(i + 1) % cycle.count])
                 }
@@ -302,6 +304,7 @@ final class Plugin {
         guard let d = camera() else { return st }
         if actions.contains(where: { $0 == "ai-framing" || $0 == "manual" || $0 == "hdr" }), d.supportsAI {
             st.ai = try? d.aiStatus()
+            st.hdrSupported = d.supportsHDR
         }
         if actions.contains(where: { $0.hasPrefix("wb-") }) {
             st.wbAuto = (try? d.read(.whiteBalanceAuto)).map { $0.current != 0 }
@@ -328,9 +331,9 @@ final class Plugin {
         switch action {
         case "ai-framing":
             if let s = st.ai, s.tracking {
-                let (g, l): (Glyph, String) = s.framing == .closeUp ? (.closeUp, "Close-up")
-                    : s.framing == .group ? (.group, "Group") : (.upperBody, "Upper body")
-                png = Icons.png(g, size: 144, background: Icons.aiBackground, label: l)
+                let g: Glyph = s.framing == .closeUp ? .closeUp : s.framing == .group ? .group
+                    : s.framing == .desk ? .desk : .upperBody
+                png = Icons.png(g, size: 144, background: Icons.aiBackground, label: s.framing.label)
             } else {
                 png = Icons.png(.aiOff, size: 144, background: bg, foreground: Icons.dim,
                                 label: st.ai == nil ? "No AI" : "AI off")
@@ -339,9 +342,9 @@ final class Plugin {
             let isManual = !(st.ai?.tracking ?? false)
             png = Icons.png(.manual, size: 144, background: isManual ? Icons.manualBackground : bg, label: "Manual")
         case "hdr":
-            let on = st.ai?.hdr ?? false
+            let on = st.hdrSupported && (st.ai?.hdr ?? false)
             png = Icons.png(.hdr, size: 144, background: on ? Icons.onBackground : bg,
-                            label: st.ai == nil ? "N/A" : (on ? "On" : "Off"))
+                            label: st.hdrSupported && st.ai != nil ? (on ? "On" : "Off") : "N/A")
         case "wb-auto":
             let auto = st.wbAuto ?? true
             png = Icons.png(.awb, size: 144, background: auto ? Icons.onBackground : bg,
