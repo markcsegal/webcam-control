@@ -142,8 +142,9 @@ Decided:
   `com.apple.security.device.usb` entitlement, and app review).
 
 - **Public since 2026-12-04**: https://github.com/markcsegal/webcam-control, with
-  latest release **v0.1.3** (2026-12-10: Marketplace-ready plugin with SDK 3/DRM, Stream Deck 7.1+,
-  white list icons; DMG, plugin, CLI, SHA256SUMS). Repo topics and a
+  latest release **v0.1.4** (2026-12-10: Tiny 3 standard controls + pan/tilt fix,
+  Reverse left/right switch; DMG, plugin, CLI, SHA256SUMS). v0.1.3 made the plugin
+  Marketplace-ready (SDK 3/DRM, Stream Deck 7.1+, white list icons). Repo topics and a
   search-friendly description are set; the README has real screenshots.
 
 Next:
@@ -153,6 +154,8 @@ Next:
    Store assets are ready in `store/`. v0.1.3's plugin meets the upload checks
    (SDKVersion 3 enables DRM, so never write into the plugin folder at runtime).
 3. Optional: a Homebrew cask.
-4. Ideas: saved-shot key (recall zoom + aim); face/global focus **write**
+4. Tiny 3 AI controls: map with OBSBOT Center one-click diffs (status byte 24 looks
+   like tracking: 02 on, 00 off). Then add 0xFF02 to `aiVerifiedProducts`.
+5. Ideas: saved-shot key (recall zoom + aim); face/global focus **write**
    (byte 13 can be read but the command isn't mapped yet); more models via
    community `webcamctl info` / `xu get 6` reports.
