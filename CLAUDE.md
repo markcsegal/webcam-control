@@ -86,7 +86,7 @@ Any other OBSBOT camera gets **standard controls only** (`Obsbot.aiVerifiedProdu
 - **Pan reads back with inverted sign** on the Meets (`panReadbackInverted`), and **readback lags** (moves are animated).
   `ManualControl` keeps its own target and resyncs from the camera after 1 s idle.
 - **Video apps mirror the self-view**, so left/right follow the mirrored preview by
-  default (`SharedSettings.panFollowsMirroredPreview`, toggled in the menu app's ⚙︎ menu).
+  default (`SharedSettings.panFollowsMirroredPreview`, toggled by the **Reverse left/right** switch on the menu app's Manual view; on = un-mirrored).
 - **Kelvin semantics:** low K makes the picture look cooler, high K warmer. The UI
   says "cooler ↔ warmer" rather than naming light sources (the owner found
   "Lamp/Shade" presets confusing).
@@ -100,7 +100,9 @@ Any other OBSBOT camera gets **standard controls only** (`Obsbot.aiVerifiedProdu
 - Menu app: one **AI tracking | Manual** switch, showing only that mode's
   controls in a fixed-height area so the panel doesn't jump. HDR, Auto white
   balance and Auto brightness are uniform switch rows, and each slider appears
-  only when its Auto switch is off.
+  only when its Auto switch is off. **Every on/off setting is a switch row**
+  (`SwitchRow`: label left, switch right), never a checkbox: that includes
+  Reverse left/right (in the Manual view) and Open at login.
 - Stream Deck (Mini): main page = Back · **AI Framing** (cycles close-up → upper
   body → group; resumes AI from manual) · **Manual** (a Stream Deck folder). The
   manual folder holds the arrows and Zoom (tap in, hold out). Held keys

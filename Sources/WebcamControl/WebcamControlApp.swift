@@ -101,14 +101,21 @@ struct MenuView: View {
                 .opacity(model.tracking ? 1 : 0)
                 .allowsHitTesting(model.tracking)
 
-                HStack(alignment: .center, spacing: 14) {
-                    dpad
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Zoom \(Int(model.zoom))").font(.caption).foregroundStyle(.secondary)
-                        Slider(value: $model.zoom, in: model.zoomRange) { editing in
-                            if !editing { model.applyZoom() }
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .center, spacing: 14) {
+                        dpad
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Zoom \(Int(model.zoom))").font(.caption).foregroundStyle(.secondary)
+                            Slider(value: $model.zoom, in: model.zoomRange) { editing in
+                                if !editing { model.applyZoom() }
+                            }
                         }
                     }
+                    // Stored as "follows mirrored preview" (default on); on reverses that.
+                    SwitchRow(title: "Reverse left/right", isOn: Binding(
+                        get: { !model.panFollowsMirroredPreview },
+                        set: { model.panFollowsMirroredPreview = !$0 }))
+                        .help("Swap which way the left and right arrows aim, here and on the Stream Deck. Turn on if they feel backwards in your video app's preview.")
                 }
                 .opacity(model.tracking ? 0 : 1)
                 .allowsHitTesting(!model.tracking)
@@ -187,33 +194,17 @@ struct MenuView: View {
         .animation(.easeInOut(duration: 0.18), value: model.brightnessAuto)
     }
 
-    /// Label on the left, mini switch on the right: one consistent row style.
     private func switchRow(_ title: String, detail: String?, isOn: Binding<Bool>) -> some View {
-        HStack {
-            Text(title)
-            if let detail { Text(detail).font(.caption).foregroundStyle(.secondary) }
-            Spacer()
-            Toggle(title, isOn: isOn)
-                .toggleStyle(.switch)
-                .controlSize(.mini)
-                .labelsHidden()
-        }
+        SwitchRow(title: title, detail: detail, isOn: isOn)
     }
 
     private var footer: some View {
-        HStack {
+        VStack(alignment: .leading, spacing: 10) {
             LaunchAtLoginToggle()
-            Spacer()
-            Menu {
-                Toggle("Arrows follow mirrored preview", isOn: $model.panFollowsMirroredPreview)
-            } label: {
-                Image(systemName: "gearshape")
+            HStack {
+                Spacer()
+                Button("Quit") { NSApplication.shared.terminate(nil) }
             }
-            .menuStyle(.borderlessButton)
-            .menuIndicator(.hidden)
-            .fixedSize()
-            .help("Settings")
-            Button("Quit") { NSApplication.shared.terminate(nil) }
         }
     }
 }
@@ -269,7 +260,7 @@ struct LaunchAtLoginToggle: View {
     @State private var enabled = SMAppService.mainApp.status == .enabled
 
     var body: some View {
-        Toggle("Open at login", isOn: Binding(
+        SwitchRow(title: "Open at login", isOn: Binding(
             get: { enabled },
             set: { on in
                 do {
@@ -280,7 +271,24 @@ struct LaunchAtLoginToggle: View {
                 enabled = SMAppService.mainApp.status == .enabled
             })
         )
-        .toggleStyle(.checkbox)
-        .controlSize(.small)
+    }
+}
+
+/// Label on the left, mini switch on the right: the one row style for every on/off setting.
+struct SwitchRow: View {
+    let title: String
+    var detail: String? = nil
+    let isOn: Binding<Bool>
+
+    var body: some View {
+        HStack {
+            Text(title)
+            if let detail { Text(detail).font(.caption).foregroundStyle(.secondary) }
+            Spacer()
+            Toggle(title, isOn: isOn)
+                .toggleStyle(.switch)
+                .controlSize(.mini)
+                .labelsHidden()
+        }
     }
 }

@@ -112,7 +112,7 @@ webcamctl -c "meet se" status          # pick a camera when several are connecte
 ## Notes
 
 - **Left/right** follow a mirrored self-view (what video apps show by default).
-  Change this in the menu app's ⚙︎ menu.
+  If they feel backwards (it depends on your video app and its mirror setting), turn on **Reverse left/right** in the menu app's Manual view.
 - **White balance** in Kelvin describes the room's light: lower values make the
   picture cooler, higher values make it warmer.
 
