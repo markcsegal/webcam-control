@@ -144,8 +144,11 @@ Decided:
   `com.apple.security.device.usb` entitlement, and app review).
 
 - **Public since 2026-12-04**: https://github.com/markcsegal/webcam-control, with
-  latest release **v0.1.5** (2026-12-10: Tiny 3 AI tracking, Person / Group / Desk,
-  no HDR on the Tiny 3; DMG, plugin, CLI, SHA256SUMS). v0.1.4 added Tiny 3 standard
+  latest release **v0.1.6** (2026-12-10: Marketplace-style plugin description naming the
+  Tiny 3; DMG, plugin, CLI, SHA256SUMS). v0.1.5 added Tiny 3 AI tracking (Person / Group
+  / Desk, no HDR on the Tiny 3). Marketplace listing text follows Light Control's style
+  (what it controls, "talks to the camera directly, no extra app required", "Unofficial;
+  not affiliated"). v0.1.4 added Tiny 3 standard
   controls + the pan/tilt fix and the Reverse left/right switch. v0.1.3 made the plugin
   Marketplace-ready (SDK 3/DRM, Stream Deck 7.1+, white list icons). Repo topics and a
   search-friendly description are set; the README has real screenshots.

@@ -1,6 +1,6 @@
 {
   "Name": "Webcam Control",
-  "Description": "Control OBSBOT webcams locally: AI framing, manual aim and zoom, HDR, white balance, brightness. No vendor software, no account, no network. Not affiliated with OBSBOT / Remo Tech.",
+  "Description": "Control your OBSBOT webcam from Stream Deck: AI tracking and framing, manual aim and zoom, white balance and brightness, with live state on every key. Talks to the camera directly over USB, with no extra app required. Unofficial; not affiliated with OBSBOT or Remo Tech.",
   "Author": "Mark Segal",
   "Version": "0.1.0.0",
   "SDKVersion": 3,

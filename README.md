@@ -2,8 +2,8 @@
 
 # Webcam Control
 
-**An open-source OBSBOT Center alternative for Mac.** Control your OBSBOT Meet 2 or
-Meet SE webcam from the menu bar or a Stream Deck **without OBSBOT's software**:
+**An open-source OBSBOT Center alternative for Mac.** Control your OBSBOT Tiny 3,
+Meet 2 or Meet SE webcam from the menu bar or a Stream Deck **without OBSBOT's software**:
 no account, no vendor app running in the background, nothing sent over the network.
 
 <img src="docs/images/menu.png" width="300" alt="Webcam Control menu bar panel: camera picker, AI tracking or Manual, framing modes, HDR, auto white balance, auto brightness">
@@ -125,9 +125,10 @@ webcamctl -c "meet se" status          # pick a camera when several are connecte
 - [samliddicott/meet4k](https://github.com/samliddicott/meet4k) (LGPL-2.1) documented
   the Meet 4K command format that turned out to work on the Meet 2 and Meet SE.
   No code was copied; this project reimplements the protocol from scratch.
-- Thanks to others who have published OBSBOT reverse-engineering work:
-  [lxman/obsbot-mcp](https://github.com/lxman/obsbot-mcp) and
-  [OpenFoxes/Tiny4Linux](https://github.com/OpenFoxes/Tiny4Linux).
+- [OpenFoxes/Tiny4Linux](https://github.com/OpenFoxes/Tiny4Linux) (EUPL-1.2) documented
+  the Tiny 2 AI command set that turned out to work on the Tiny 3. Again, no code was copied.
+- Thanks also to [lxman/obsbot-mcp](https://github.com/lxman/obsbot-mcp) for
+  publishing OBSBOT reverse-engineering work.
 
 ## License
 
