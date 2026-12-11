@@ -49,15 +49,31 @@ extension UVCDevice {
     }
 
     /// Values are clamped to the device range.
+    ///
+    /// Tiny 3 firmware quirk (docs/PROTOCOL.md): a write whose pan equals the
+    /// previous write's pan moves pan somewhere wrong. So the pan sent carries a
+    /// tiny offset (a few arc-seconds, far below the 1° resolution) that never
+    /// repeats the last value. The per-process salt makes a repeat across
+    /// processes (CLI, menu app, Stream Deck) unlikely too.
+    private static let panSalt = Int32.random(in: 1...29)
+
     public func setPanTilt(_ pt: PanTilt) throws {
         let u = try panTiltUnit()
         let r = try panTiltRange()
-        func enc(_ deg: Double, _ lo: Double, _ hi: Double) -> [UInt8] {
-            let v = Int32((Swift.min(Swift.max(deg, lo), hi) * 3600).rounded())
+        func arcsec(_ deg: Double, _ lo: Double, _ hi: Double) -> Int32 {
+            Int32((Swift.min(Swift.max(deg, lo), hi) * 3600).rounded())
+        }
+        func bytes(_ v: Int32) -> [UInt8] {
             let bits = UInt32(bitPattern: v)
             return [UInt8(bits & 0xff), UInt8(bits >> 8 & 0xff), UInt8(bits >> 16 & 0xff), UInt8(bits >> 24)]
         }
+        let base = arcsec(pt.pan, r.min.pan, r.max.pan)
+        let lo = arcsec(r.min.pan, r.min.pan, r.max.pan), hi = arcsec(r.max.pan, r.min.pan, r.max.pan)
+        let salt = Self.panSalt
+        let pan = [base + salt, base - salt, base + salt + 1, base - salt - 1]
+            .first { (lo...hi).contains($0) && $0 != lastPanArcsec } ?? base
         try set(unit: u, selector: Self.panTiltSelector,
-                data: enc(pt.pan, r.min.pan, r.max.pan) + enc(pt.tilt, r.min.tilt, r.max.tilt))
+                data: bytes(pan) + bytes(arcsec(pt.tilt, r.min.tilt, r.max.tilt)))
+        lastPanArcsec = pan
     }
 }

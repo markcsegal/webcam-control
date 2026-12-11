@@ -40,6 +40,8 @@ public final class UVCDevice {
     public let info: USBDeviceInfo
     public let layout: UVCLayout
     private let handle: OpaquePointer
+    /// Raw pan (arc-seconds) of the last CT_PANTILT_ABSOLUTE write; see `setPanTilt`.
+    var lastPanArcsec: Int32?
 
     public static func list(vendorID: UInt16 = 0) -> [USBDeviceInfo] {
         var buf = [cuvc_device_info](repeating: cuvc_device_info(), count: 32)

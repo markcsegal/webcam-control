@@ -108,6 +108,38 @@ tracking `00 01 02` (resumed last mode, group) / `00 01 00` → 00/00/00;
 group `0d 02 00 ff` → 00/ff/ff; close-up `0d 02 01 00` → 01/00/10;
 upper body `0d 02 01 01` → 01/01/11. Identical to the Meet 2.
 
+## OBSBOT Tiny 3 (USB 3564:ff02): standard controls verified 2026-12-10
+
+Descriptor: VC interface 0, CT unit 1, PU unit 3, XU unit 2 with the same GUID
+`{9A1E7291-6843-4683-6D92-39BC7906EE49}`, but **22 selectors** (Meets: 7). Selectors
+1–15, 17–22 are 60 bytes; 2 returns 1 byte, 16 returns 2 bytes.
+
+**Standard controls verified** (write + readback): brightness, wb-auto,
+wb-temperature (2000–10000 K), zoom 0–100. Gain range 1–128 (Meets: 1–64).
+
+**Pan/tilt** (CT_PANTILT_ABSOLUTE) drives the physical gimbal: range ±130°, 1° steps.
+Pan reads back with the **same sign as written** (unlike the Meets). A move takes
+~2–3 s to settle. AI tracking overrides it: with tracking on, writes are ignored.
+
+**Firmware quirk, verified:** a write whose pan equals the **previous write's** pan
+(a tilt-only move) sends pan somewhere wrong, e.g. (0,0)→(0,−20) lands at pan −29°,
+and (15,0)→(15,10) lands at pan 0°. Changing pan by even 1 arc-second avoids it in
+every case tried. `setPanTilt` therefore adds a few arc-seconds of offset that never
+repeats the last write (harmless on the Meet 2: accepted, no movement).
+
+**Vendor/AI: not mapped, no vendor writes sent.** The selector 6 status block has a
+different layout from the Meets. Idle snapshot (AI tracking on):
+
+```
+00: 2e 00 00 00 00 00 00 01 00 01 78 00 00 01 01 00
+16: 00 00 00 00 01 00 21 00 02 00 43 00 00 00 00 1e
+32: 00 03 10 00 00 00 00 00 08 00 00 00 03 01 01 00
+```
+
+Turning AI tracking off (on the camera) changed only **byte 24: 02 → 00**. That's a
+likely tracking flag, but a single observation. Other selectors at idle: 3, 4, 9 `01`;
+7 `06`; 10 `01 01`; 14 `3e a0 06`; the rest zero.
+
 ## Prior art (reported, unverified)
 
 - **samliddicott/meet4k** (LGPL-2.1, Rust/Linux), for the **Meet 4K**. Uses XU

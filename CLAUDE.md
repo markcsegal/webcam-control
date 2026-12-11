@@ -61,6 +61,11 @@ shared via `SharedSettings` (selected camera, pan direction).
 
 Any other OBSBOT camera gets **standard controls only** (`Obsbot.aiVerifiedProducts`).
 
+### Standard controls only
+- **Tiny 3**, 3564:ff02: physical gimbal, pan/tilt ±130°. Pan reads back with the
+  sign as written. The firmware mishandles a repeated pan value, so `setPanTilt`
+  never repeats one. Its XU (22 selectors) isn't mapped yet.
+
 ## Rules
 
 - **Never fuzz vendor writes.** Send only known command shapes and confirm every
@@ -78,7 +83,7 @@ Any other OBSBOT camera gets **standard controls only** (`Obsbot.aiVerifiedProdu
 
 ## Known quirks (and how the code handles them)
 
-- **Pan reads back with inverted sign** and **readback lags** (moves are animated).
+- **Pan reads back with inverted sign** on the Meets (`panReadbackInverted`), and **readback lags** (moves are animated).
   `ManualControl` keeps its own target and resyncs from the camera after 1 s idle.
 - **Video apps mirror the self-view**, so left/right follow the mirrored preview by
   default (`SharedSettings.panFollowsMirroredPreview`, toggled in the menu app's ⚙︎ menu).

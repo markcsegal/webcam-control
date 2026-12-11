@@ -3,7 +3,7 @@ import Foundation
 /// Manual zoom/aim with AI tracking off. Shared by the menu app and Stream Deck.
 ///
 /// The camera animates moves, so an immediate read returns the in-flight position,
-/// and it reports pan with inverted sign. We therefore keep our own target while
+/// and the Meets report pan with inverted sign. We therefore keep our own target while
 /// the user is actively adjusting, and resync from the camera once it has been idle.
 public final class ManualControl {
     public let device: UVCDevice
@@ -14,17 +14,28 @@ public final class ManualControl {
     private var aim = PanTilt(pan: 0, tilt: 0)
     private var zoom = 0
     private var zoomRange = 0...100
+    private var aimRange: PanTiltRange?
     private var lastMove = Date.distantPast
     private let idleResync: TimeInterval = 1.0
 
     public init(device: UVCDevice) {
         self.device = device
         if let z = try? device.read(.zoom), let lo = z.min, let hi = z.max, lo < hi { zoomRange = lo...hi }
+        aimRange = try? device.panTiltRange()
+    }
+
+    /// Keep the target inside the camera's range, so reversing after holding a key
+    /// past the end responds at once.
+    private func clamped(_ pt: PanTilt) -> PanTilt {
+        guard let r = aimRange else { return pt }
+        return PanTilt(pan: min(max(pt.pan, r.min.pan), r.max.pan), tilt: min(max(pt.tilt, r.min.tilt), r.max.tilt))
     }
 
     private func syncIfIdle() {
         guard Date().timeIntervalSince(lastMove) > idleResync else { return }
-        if let pt = try? device.readPanTilt() { aim = PanTilt(pan: -pt.pan, tilt: pt.tilt) }
+        if let pt = try? device.readPanTilt() {
+            aim = PanTilt(pan: device.panReadbackInverted ? -pt.pan : pt.pan, tilt: pt.tilt)
+        }
         if let z = try? device.read(.zoom) {
             zoom = z.current
             if let lo = z.min, let hi = z.max, lo < hi { zoomRange = lo...hi }
@@ -44,7 +55,7 @@ public final class ManualControl {
         try enterManual()
         syncIfIdle()
         let panSign: Double = SharedSettings.panFollowsMirroredPreview ? -1 : 1
-        aim = PanTilt(pan: aim.pan + dp * panSign * aimStep * speed, tilt: aim.tilt + dt * aimStep * speed)
+        aim = clamped(PanTilt(pan: aim.pan + dp * panSign * aimStep * speed, tilt: aim.tilt + dt * aimStep * speed))
         try device.setPanTilt(aim)
         lastMove = Date()
     }

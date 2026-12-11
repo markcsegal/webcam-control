@@ -10,6 +10,7 @@ public enum Obsbot {
         0xFEFB: "Meet 2",
         0xFEFE: "Meet SE",
         0xFEFC: "Tail 2",
+        0xFF02: "Tiny 3",
         0xFEF3: "Meet 4K", // reported (6e30:fef3), unverified
     ]
 
@@ -17,6 +18,10 @@ public enum Obsbot {
     /// Other models get standard UVC controls only, so we never send untested
     /// vendor writes to a camera. See docs/PROTOCOL.md before adding one.
     public static let aiVerifiedProducts: Set<UInt16> = [0xFEFB, 0xFEFE]
+
+    /// Models whose pan/tilt readback reports pan with the opposite sign to what
+    /// was written (verified: Meet 2, Meet SE). The Tiny 3 reads back as written.
+    public static let panReadbackInvertedProducts: Set<UInt16> = [0xFEFB, 0xFEFE]
 
     /// Names for a list of cameras, adding a serial suffix when two share a model name.
     public static func displayNames(_ cams: [UVCDevice]) -> [String] {
@@ -60,6 +65,9 @@ extension UVCDevice {
     public var supportsAI: Bool {
         info.vendorID == 0x3564 && Obsbot.aiVerifiedProducts.contains(info.productID) && vendorUnit != nil
     }
+
+    /// True if pan reads back with inverted sign (see Obsbot.panReadbackInvertedProducts).
+    public var panReadbackInverted: Bool { Obsbot.panReadbackInvertedProducts.contains(info.productID) }
 
     /// Stable identity for remembering a camera across launches and USB ports.
     public var persistentID: String {
