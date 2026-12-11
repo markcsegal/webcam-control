@@ -38,6 +38,7 @@ Requires macOS 14 or later.
 |---|---|---|---|
 | OBSBOT Meet 2 | 3564:fefb | ✓ | ✓ verified |
 | OBSBOT Meet SE | 3564:fefe | ✓ | ✓ verified |
+| OBSBOT Tiny 3 | 3564:ff02 | ✓ verified (gimbal pan/tilt, zoom, white balance, brightness) | not yet: turn tracking off on the camera for manual aim |
 | Other OBSBOT models | 3564:* | ✓ (zoom, aim, white balance, brightness, ...) | not enabled until verified |
 
 AI commands are only sent to models verified on real hardware. Other OBSBOT cameras
