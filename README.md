@@ -27,7 +27,7 @@ Everything is signed and notarized by Apple, so it opens without security warnin
   **Webcam Control** into **Applications**. Then open it from Applications; it
   appears as a camera icon in the menu bar.
 - **Stream Deck plugin**: download the `.streamDeckPlugin` file and double-click it.
-  The Stream Deck app installs it.
+  The Stream Deck app (7.1 or later) installs it.
 - **Command-line tool** (optional): `webcamctl-x.y.z-macos.zip`.
 
 Requires macOS 14 or later.

@@ -3,7 +3,7 @@
   "Description": "Control OBSBOT webcams locally: AI framing, manual aim and zoom, HDR, white balance, brightness. No vendor software, no account, no network. Not affiliated with OBSBOT / Remo Tech.",
   "Author": "Mark Segal",
   "Version": "0.1.0.0",
-  "SDKVersion": 2,
+  "SDKVersion": 3,
   "UUID": "io.github.markcsegal.webcam-control.streamdeck",
   "CodePath": "bin/webcam-control-streamdeck",
   "CodePathMac": "bin/webcam-control-streamdeck",
@@ -17,7 +17,7 @@
     }
   ],
   "Software": {
-    "MinimumVersion": "6.4"
+    "MinimumVersion": "7.1"
   },
   "Actions": [
     {
