@@ -156,9 +156,9 @@ Decided:
 Next:
 1. Announce: Reddit (r/streamdeck, r/macapps, OBSBOT communities), Show HN.
    Drafts were written in the session that went public.
-2. Elgato Marketplace submission (Maker account; plugin is macOS-only; declare AI use).
-   Store assets are ready in `store/`. v0.1.3's plugin meets the upload checks
-   (SDKVersion 3 enables DRM, so never write into the plugin folder at runtime).
+2. Elgato Marketplace: **v0.1.6 plugin submitted for review 2026-12-10** (assets from
+   `store/`, AI use declared). Next: respond to review feedback; once listed, link it
+   from the README. SDKVersion 3 enables DRM, so never write into the plugin folder at runtime.
 3. Optional: a Homebrew cask.
 4. Tiny 2: same command set (Tiny4Linux) plus upper body / close-up. Open question
    for the owner: allow "community-reported" models (would relax the verified-only rule).
