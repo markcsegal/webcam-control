@@ -231,12 +231,16 @@ struct MenuView: View {
     /// so it can't tell whether an update exists.
     private var versionButton: some View {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
-        return Button(version.map { "v\($0)" } ?? "dev") {
+        return Button {
             NSWorkspace.shared.open(URL(string: "https://github.com/markcsegal/webcam-control/releases/latest")!)
+        } label: {
+            HStack(spacing: 3) {
+                Text(version.map { "v\($0)" } ?? "dev")
+                Image(systemName: "arrow.up.right")
+            }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.link) // link color, so it reads as clickable
         .font(.caption)
-        .foregroundStyle(.secondary)
         .help("Check for updates")
         .accessibilityHint("Check for updates")
     }
