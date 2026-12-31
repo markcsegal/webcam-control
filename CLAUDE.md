@@ -109,6 +109,8 @@ firmware mishandles a repeated pan value, so `setPanTilt` never repeats one.
   body → group; resumes AI from manual) · **Manual** (a Stream Deck folder). The
   manual folder holds the arrows and Zoom (tap in, hold out). Held keys
   accelerate. HDR, WB and brightness keys are optional extras.
+- Updates: the version number at the bottom left of the panel opens the GitHub Releases
+  page (tooltip "Check for updates"). No network check and no age reminder: updates will be rare.
 - Never drive all cameras at once. The Stream Deck follows the camera selected in the menu app.
 
 ## Build & release
@@ -162,7 +164,7 @@ Next:
    directed and hardware-tested, images drawn by code). Review takes 4–10 working days;
    feedback arrives by email from maker@elgato.com. Next: respond to review feedback; once listed, link it
    from the README. SDKVersion 3 enables DRM, so never write into the plugin folder at runtime.
-3. Optional: a Homebrew cask.
+3. No Homebrew cask (owner decided 2026-12-31).
 4. Tiny 2: same command set (Tiny4Linux) plus upper body / close-up. Open question
    for the owner: allow "community-reported" models (would relax the verified-only rule).
 5. Ideas: saved-shot key (recall zoom + aim); face/global focus **write**

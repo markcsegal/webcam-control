@@ -32,6 +32,9 @@ Everything is signed and notarized by Apple, so it opens without security warnin
 
 Requires macOS 14 or later.
 
+**Updates:** the app never goes online, so it can't tell you about new versions. Click
+the version number at the bottom left of the menu bar panel to open the latest release.
+
 ## Supported cameras
 
 | Camera | USB ID | Standard controls | AI controls (tracking, framing, HDR) |

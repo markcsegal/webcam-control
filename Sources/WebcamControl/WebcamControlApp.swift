@@ -220,10 +220,25 @@ struct MenuView: View {
         VStack(alignment: .leading, spacing: 10) {
             LaunchAtLoginToggle()
             HStack {
+                versionButton
                 Spacer()
                 Button("Quit") { NSApplication.shared.terminate(nil) }
             }
         }
+    }
+
+    /// Opens the Releases page in the browser. The app itself never goes online,
+    /// so it can't tell whether an update exists.
+    private var versionButton: some View {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
+        return Button(version.map { "v\($0)" } ?? "dev") {
+            NSWorkspace.shared.open(URL(string: "https://github.com/markcsegal/webcam-control/releases/latest")!)
+        }
+        .buttonStyle(.plain)
+        .font(.caption)
+        .foregroundStyle(.secondary)
+        .help("Check for updates")
+        .accessibilityHint("Check for updates")
     }
 }
 
