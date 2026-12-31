@@ -9,7 +9,7 @@ no account, no vendor app running in the background, nothing sent over the netwo
 <img src="docs/images/menu.png" width="300" alt="Webcam Control menu bar panel: camera picker, AI tracking or Manual, framing modes, HDR, auto white balance, auto brightness">
 
 - **Menu bar app**: AI tracking or manual mode, framing (Meet: close-up / upper
-  body / group; Tiny 3: person / group / desk), manual aim and zoom, HDR, white balance, brightness. It lives only in the
+  body / group; Tiny 3: person / group / desk), manual aim and zoom, HDR, white balance, brightness, focus. It lives only in the
   menu bar: no Dock icon, no main window to keep open. Opens at login if you want.
 - **Stream Deck plugin**: AI framing cycle, manual aim (hold to accelerate), zoom,
   HDR, white balance and brightness keys, each showing live camera state.
@@ -129,6 +129,11 @@ webcamctl -c "meet se" status          # pick a camera when several are connecte
   the Tiny 2 AI command set that turned out to work on the Tiny 3. Again, no code was copied.
 - Thanks also to [lxman/obsbot-mcp](https://github.com/lxman/obsbot-mcp) for
   publishing OBSBOT reverse-engineering work.
+
+### Contributors
+
+- [Michael Geers (@naltatis)](https://github.com/naltatis) contributed the auto focus
+  switch and manual focus slider ([#1](https://github.com/markcsegal/webcam-control/pull/1)). Thank you!
 
 ## License
 
