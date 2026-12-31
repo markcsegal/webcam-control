@@ -34,6 +34,8 @@ Requires macOS 14 or later.
 
 **Updates:** the app never goes online, so it can't tell you about new versions. Click
 the version number at the bottom left of the menu bar panel to open the latest release.
+To get an email when a new version comes out, use **Watch → Custom → Releases** at the
+top of this page on GitHub (needs a free GitHub account).
 
 ## Supported cameras
 
