@@ -195,7 +195,19 @@ struct MenuView: View {
                 }
                 .transition(.opacity.combined(with: .move(edge: .top)))
             }
+
+            if model.focusSupported {
+                switchRow("Auto focus", detail: model.focusAuto ? nil : "\(Int(model.focus))",
+                          isOn: Binding(get: { model.focusAuto }, set: { model.setFocusAuto($0) }))
+                if !model.focusAuto {
+                    Slider(value: $model.focus, in: model.focusRange) { editing in
+                        if !editing { model.applyFocus() }
+                    }
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+                }
+            }
         }
+        .animation(.easeInOut(duration: 0.18), value: model.focusAuto)
         .animation(.easeInOut(duration: 0.18), value: model.wbAuto)
         .animation(.easeInOut(duration: 0.18), value: model.brightnessAuto)
     }
@@ -208,10 +220,29 @@ struct MenuView: View {
         VStack(alignment: .leading, spacing: 10) {
             LaunchAtLoginToggle()
             HStack {
+                versionButton
                 Spacer()
                 Button("Quit") { NSApplication.shared.terminate(nil) }
             }
         }
+    }
+
+    /// Opens the Releases page in the browser. The app itself never goes online,
+    /// so it can't tell whether an update exists.
+    private var versionButton: some View {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
+        return Button {
+            NSWorkspace.shared.open(URL(string: "https://github.com/markcsegal/webcam-control/releases/latest")!)
+        } label: {
+            HStack(spacing: 3) {
+                Text(version.map { "v\($0)" } ?? "dev")
+                Image(systemName: "arrow.up.right")
+            }
+        }
+        .buttonStyle(.link) // link color, so it reads as clickable
+        .font(.caption)
+        .help("Check for updates")
+        .accessibilityHint("Check for updates")
     }
 }
 

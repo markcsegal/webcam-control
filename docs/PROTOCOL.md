@@ -51,7 +51,8 @@ Method: toggle one setting in OBSBOT Center, snapshot `webcamctl xu get 6`, diff
 | 4 | current zoom (mirrors standard CT zoom) | 0–100; counts up/down while auto-framing zooms | verified |
 | 6 | HDR | 0 off, 1 on | **verified** (on→off→round trip) |
 | 13 | autofocus area | 1 face, 0 global | **verified** (face↔global round trip) |
-| 14 | autofocus enabled (OBSBOT-side; standard `focus-auto` stayed 1 regardless) | 1 on, 0 off | likely |
+| 14 | autofocus enabled (OBSBOT-side; standard `focus-auto` stayed 1 regardless). Writing standard `focus-auto 0` clears it (seen once by @naltatis, 2026-12-06) | 1 on, 0 off | likely |
+| 15 | manual focus position (mirrors standard CT focus) | 0–100; `3c` after `set focus 60` (seen once by @naltatis, 2026-12-06) | likely |
 | 24 | framing: single (1) vs group/off (0) | see table below | **verified** |
 | 28 | framing sub-mode | see table below | **verified** |
 | 32 | framing summary (single flag in high nibble, sub-mode in low) | see table below | **verified** |
@@ -86,6 +87,12 @@ Not yet mapped: write command for focus area (byte 13, face/global).
 
 Passive watching is noisy: live state (zoom animation) changes on its own, so
 match one click to one snapshot.
+
+### Focus (standard CT focus-auto / focus): verified 2026-12-31
+
+Tested by the owner from the menu app on the Meet 2 and Meet SE: with `focus-auto 0`,
+writing `focus` visibly changes the picture's focus, and `focus-auto 1` returns to
+autofocus. Not yet tested on the Tiny 3.
 
 ### Pan/tilt (standard CT_PANTILT_ABSOLUTE, unit 1 sel 0x0D): verified 2026-12-04
 
