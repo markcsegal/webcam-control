@@ -88,6 +88,12 @@ Not yet mapped: write command for focus area (byte 13, face/global).
 Passive watching is noisy: live state (zoom animation) changes on its own, so
 match one click to one snapshot.
 
+### Focus (standard CT focus-auto / focus): verified 2026-12-31
+
+Tested by the owner from the menu app on the Meet 2 and Meet SE: with `focus-auto 0`,
+writing `focus` visibly changes the picture's focus, and `focus-auto 1` returns to
+autofocus. Not yet tested on the Tiny 3.
+
 ### Pan/tilt (standard CT_PANTILT_ABSOLUTE, unit 1 sel 0x0D): verified 2026-12-04
 
 Range ±648000 arc-sec (±180°), resolution 3600 (1°), default 0/0. Takes effect
